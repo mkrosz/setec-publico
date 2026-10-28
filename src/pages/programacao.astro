@@ -82,8 +82,8 @@ const eventDaysList = programacao
 ---
 
 <Layout title={`Programação — ${event.siteName}`} event={event}>
-  <header class="mx-auto max-w-6xl px-6 pt-10">
-    <div class="mb-10 flex items-center justify-between">
+  <header class="mx-auto max-w-6xl px-4 pt-10 xs:px-6 2xl:max-w-7xl">
+    <div class="mb-10 flex items-center justify-between gap-4">
       <a
         href="/"
         class="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
@@ -102,12 +102,12 @@ const eventDaysList = programacao
     </div>
 
     <span
-      class="mb-6 inline-flex items-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-1.5 text-xs font-medium uppercase tracking-widest text-[var(--text-secondary)]"
+      class="mb-6 inline-flex max-w-full items-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-1.5 text-[11px] xs:text-xs font-medium uppercase tracking-widest text-[var(--text-secondary)]"
     >
       {[event.editionLabel, event.institution].filter(Boolean).join(' • ')}
     </span>
 
-    <h1 class="font-display text-4xl font-bold uppercase leading-[0.95] text-[var(--text-primary)] sm:text-6xl">
+    <h1 class="font-display text-[2rem] font-bold uppercase leading-[0.95] text-[var(--text-primary)] xs:text-4xl sm:text-6xl 2xl:text-7xl">
       Programação<br />Completa
     </h1>
 
@@ -117,12 +117,12 @@ const eventDaysList = programacao
 
     <!-- Barra Unificada de Pesquisa e Filtros -->
     {programacao.length > 0 && (
-    <div class="relative mt-8 flex items-center gap-3">
-      <div class="relative flex-1">
+    <div class="relative mt-8 flex items-center gap-2 xs:gap-3">
+      <div class="relative min-w-0 flex-1">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
-          class="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]"
+          class="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -138,7 +138,7 @@ const eventDaysList = programacao
           id="search-input"
           aria-label="Pesquisar na programação"
           placeholder="Pesquisar palestra, minicurso ou palestrante..."
-          class="w-full rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] py-2.5 pl-11 pr-4 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] backdrop-blur-md transition-all focus:border-[var(--border-color)] focus:bg-[var(--card-bg)] focus:outline-none"
+          class="w-full rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] py-2.5 pl-11 pr-4 text-base sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] backdrop-blur-md transition-all focus:border-[var(--border-color)] focus:bg-[var(--card-bg)] focus:outline-none"
         />
       </div>
 
@@ -146,15 +146,16 @@ const eventDaysList = programacao
         <button
           type="button"
           id="filter-dropdown-btn"
+          aria-label="Filtros"
           aria-expanded="false"
           aria-controls="filter-menu"
           aria-haspopup="true"
-          class="flex items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-5 py-2.5 text-xs font-medium text-[var(--text-primary)] backdrop-blur-md transition-all hover:border-[var(--border-color)] hover:bg-[var(--card-bg)] hover:text-[var(--text-primary)] cursor-pointer"
+          class="flex shrink-0 items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-3.5 py-3 text-xs xs:px-5 xs:py-2.5 font-medium text-[var(--text-primary)] backdrop-blur-md transition-all hover:border-[var(--border-color)] hover:bg-[var(--card-bg)] hover:text-[var(--text-primary)] cursor-pointer"
         >
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
           </svg>
-          <span>Filtros</span>
+          <span class="hidden xs:inline">Filtros</span>
           <span id="active-filter-badge" class="hidden h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
         </button>
 
@@ -163,7 +164,7 @@ const eventDaysList = programacao
           id="filter-menu"
           role="region"
           aria-label="Filtros da programação"
-          class="hidden absolute right-0 z-50 mt-2 w-80 sm:w-96 rounded-2xl border border-[var(--border-color)] bg-[var(--nav-bg)] p-5 shadow-2xl backdrop-blur-2xl"
+          class="modal-scroll hidden absolute right-0 z-50 mt-2 max-h-[min(70dvh,40rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-[var(--border-color)] bg-[var(--nav-bg)] p-4 shadow-2xl backdrop-blur-2xl xs:p-5 sm:w-96 short:max-h-[calc(100dvh-8rem)]"
         >
           <div class="mb-4 flex items-center justify-between border-b border-[var(--border-color)] pb-3">
             <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">Opções de Filtro</span>
@@ -267,7 +268,7 @@ const eventDaysList = programacao
     )}
   </header>
 
-  <main class="mx-auto max-w-6xl px-6 py-14">
+  <main class="mx-auto max-w-6xl px-4 py-14 xs:px-6 2xl:max-w-7xl">
     {programacao.length === 0 && (
       <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] px-6 py-12 text-center">
         <p class="text-base font-medium text-[var(--text-primary)]">A programação ainda não foi divulgada. Volte em breve!</p>
@@ -283,12 +284,12 @@ const eventDaysList = programacao
         const cleanDayId = day.dayId.toLowerCase().trim();
         return (
           <section class="mb-16 day-section" data-section-day={cleanDayId}>
-            <h2 class="mb-8 flex items-center gap-6 font-display text-xl font-bold uppercase tracking-wide text-[var(--text-primary)] sm:text-2xl">
-              <span class="shrink-0">{day.dayLabel}</span>
-              <span class="h-px w-full bg-[var(--border-color)]" aria-hidden="true"></span>
+            <h2 class="mb-8 flex items-center gap-4 font-display text-lg font-bold uppercase tracking-wide text-[var(--text-primary)] xs:text-xl sm:gap-6 sm:text-2xl">
+              <span class="min-w-0 sm:shrink-0">{day.dayLabel}</span>
+              <span class="h-px min-w-8 flex-1 bg-[var(--border-color)]" aria-hidden="true"></span>
             </h2>
 
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="cards-grid grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 2xl:gap-6 short:grid-cols-2 sm:short:grid-cols-3">
               {day.itens.map((item) =>
                 item.tipo === 'palestra' ? (
                   <SessionCard

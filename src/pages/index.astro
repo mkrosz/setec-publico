@@ -67,16 +67,16 @@ const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.e
       <>
         <PartnersMarquee partners={partners} />
 
-        <section id="palestrantes" class="mx-auto max-w-6xl px-6 py-16">
+        <section id="palestrantes" class="mx-auto max-w-6xl scroll-mt-6 px-4 py-16 xs:px-6 2xl:max-w-7xl">
           <div class="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <h2 class="font-display text-3xl font-bold uppercase text-[var(--text-primary)] sm:text-4xl">
+              <h2 class="font-display text-2xl font-bold uppercase text-[var(--text-primary)] xs:text-3xl sm:text-4xl 2xl:text-5xl">
                 Programação<br />em destaque
               </h2>
             </div>
             <a
               href="/programacao"
-              class="inline-flex items-center gap-2 rounded-full border border-[var(--border-color)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-accent hover:text-accent [.light_&]:hover:text-violet-700"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] px-5 py-2.5 text-sm xs:w-auto font-medium text-[var(--text-primary)] transition-colors hover:border-accent hover:text-accent [.light_&]:hover:text-violet-700"
             >
               Ver Programação Completa →
             </a>
@@ -92,7 +92,7 @@ const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.e
 
           {
             destaques.length > 0 ? (
-              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="cards-grid grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:gap-6 short:grid-cols-2 sm:short:grid-cols-3">
                 {destaques.map((item) =>
                   item.tipo === 'palestra' ? (
                     <SessionCard session={item.session} speakers={item.session.speakers} showDay />
