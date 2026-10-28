@@ -34,7 +34,7 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
 
 <div
   id="session-modal"
-  class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6"
+  class="modal-root fixed inset-0 z-50 hidden items-center justify-center p-3 xs:p-4 sm:p-6 short:p-2"
   role="dialog"
   aria-modal="true"
   aria-labelledby="modal-title"
@@ -48,16 +48,16 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
   >
   </div>
 
-  <div class="relative z-10 w-full max-w-4xl animate-scaleIn">
+  <div class="relative z-10 w-full max-w-4xl animate-scaleIn 3xl:max-w-5xl">
     <div
       id="session-modal-panel"
-      class="modal-scroll relative max-h-[calc(100vh-7rem)] w-full overflow-y-auto rounded-2xl border border-[var(--border-color)] bg-[#111113] [.light_&]:bg-white shadow-2xl xl:max-h-[90vh]"
+      class="modal-scroll relative max-h-[calc(100dvh-7rem)] w-full overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border-color)] bg-[#111113] [.light_&]:bg-white shadow-2xl xl:max-h-[90dvh] short:max-h-[calc(100dvh-5rem)]"
     >
     <button
       type="button"
       id="session-modal-close"
       aria-label="Fechar"
-      class="absolute right-5 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-color)] bg-white/10 text-[var(--text-secondary)] backdrop-blur-sm transition-colors hover:bg-white/20 [.light_&]:bg-black/5 [.light_&]:hover:bg-black/10"
+      class="absolute right-3 top-3 z-20 flex h-10 w-10 xs:right-5 xs:top-5 xs:h-9 xs:w-9 items-center justify-center rounded-full border border-[var(--border-color)] bg-white/10 text-[var(--text-secondary)] backdrop-blur-sm transition-colors hover:bg-white/20 [.light_&]:bg-black/5 [.light_&]:hover:bg-black/10"
     >
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true">
         <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
@@ -65,13 +65,13 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     </button>
 
     <!-- ROW 1: foto + título/nome/cargo/tags -->
-    <div class="grid grid-cols-1 gap-6 p-6 pb-0 sm:grid-cols-[220px_1fr] sm:gap-8 sm:p-8 sm:pb-0">
-      <div id="modal-photo-container" class="relative h-[220px] w-[220px] overflow-hidden rounded-xl border border-[var(--border-color)]">
+    <div class="grid grid-cols-1 gap-6 p-5 pb-0 xs:p-6 xs:pb-0 sm:grid-cols-[200px_1fr] sm:gap-8 sm:p-8 sm:pb-0 md:grid-cols-[220px_1fr] short:grid-cols-[160px_1fr] short:gap-6">
+      <div id="modal-photo-container" class="relative aspect-square w-full max-w-[220px] overflow-hidden rounded-xl border border-[var(--border-color)]">
         <!-- Fotos serão inseridas aqui dinamicamente -->
       </div>
 
       <div>
-        <h2 id="modal-title" class="pr-10 font-display text-2xl font-bold uppercase leading-tight text-[var(--text-primary)] sm:text-3xl"></h2>
+        <h2 id="modal-title" class="break-words pr-10 font-display text-xl font-bold uppercase leading-tight text-[var(--text-primary)] xs:text-2xl sm:text-3xl"></h2>
 
         <p id="modal-speaker-name" class="mt-4 text-lg font-semibold text-[var(--text-primary)]"></p>
         <p id="modal-speaker-role" class="text-sm text-[var(--text-secondary)]"></p>
@@ -82,7 +82,7 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     </div>
 
     <!-- ROW 2: metadados -->
-    <div class="mx-6 flex flex-wrap items-center gap-x-3 gap-y-2 py-5 text-sm text-[var(--text-secondary)] sm:mx-8">
+    <div class="mx-5 flex flex-wrap items-center gap-x-3 gap-y-2 py-5 text-sm text-[var(--text-secondary)] xs:mx-6 sm:mx-8">
       <span class="flex items-center gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-accent-soft" aria-hidden="true">
           <path d="M7 3v3M17 3v3M4 8.5h16M5 5.5h14A1.5 1.5 0 0 1 20.5 7v12A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -108,7 +108,7 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     </div>
 
     <!-- ROW 3: Sobre a palestra / Sobre o Palestrante -->
-    <div class="grid grid-cols-1 gap-8 border-t border-[var(--border-color)] p-6 sm:grid-cols-2 sm:p-8">
+    <div class="grid grid-cols-1 gap-8 border-t border-[var(--border-color)] p-5 xs:p-6 sm:p-8 md:grid-cols-2">
       <div>
         <h3 class="mb-3 flex items-center gap-2 font-display text-base font-semibold text-accent-soft">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true">

@@ -8,7 +8,7 @@ interface Props {
 
 const { minicursos, turmas } = Astro.props;
 const field =
-  'w-full rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none transition-colors focus:border-accent';
+  'w-full rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-2.5 text-base text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none sm:text-sm transition-colors focus:border-accent';
 const fieldLabel = 'mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]';
 // "<" escapado: um texto com "</script>" não quebra a página
 const minicursosJson = JSON.stringify(minicursos).replace(/</g, '\\u003c');
@@ -16,7 +16,7 @@ const minicursosJson = JSON.stringify(minicursos).replace(/</g, '\\u003c');
 
 <div
   id="minicurso-modal"
-  class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6"
+  class="modal-root fixed inset-0 z-50 hidden items-center justify-center p-3 xs:p-4 sm:p-6 short:p-2"
   role="dialog"
   aria-modal="true"
   aria-labelledby="mc-title"
@@ -24,27 +24,27 @@ const minicursosJson = JSON.stringify(minicursos).replace(/</g, '\\u003c');
 >
   <div id="mc-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm [.light_&]:bg-slate-200/70" aria-hidden="true"></div>
 
-  <div class="relative z-10 w-full max-w-4xl animate-scaleIn">
+  <div class="relative z-10 w-full max-w-4xl animate-scaleIn 3xl:max-w-5xl">
   <div
     id="mc-panel"
-    class="modal-scroll relative max-h-[calc(100vh-7rem)] w-full overflow-y-auto rounded-2xl border border-[var(--border-color)] bg-[#111113] shadow-2xl xl:max-h-[90vh] [.light_&]:bg-white"
+    class="modal-scroll relative max-h-[calc(100dvh-7rem)] w-full overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border-color)] bg-[#111113] shadow-2xl xl:max-h-[90dvh] short:max-h-[calc(100dvh-1rem)] [.light_&]:bg-white"
   >
     <button
       type="button"
       id="mc-close"
       aria-label="Fechar"
-      class="absolute right-5 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-color)] bg-white/10 text-[var(--text-secondary)] backdrop-blur-sm transition-colors hover:bg-white/20 [.light_&]:bg-black/5 [.light_&]:hover:bg-black/10"
+      class="absolute right-3 top-3 z-20 flex h-10 w-10 xs:right-5 xs:top-5 xs:h-9 xs:w-9 items-center justify-center rounded-full border border-[var(--border-color)] bg-white/10 text-[var(--text-secondary)] backdrop-blur-sm transition-colors hover:bg-white/20 [.light_&]:bg-black/5 [.light_&]:hover:bg-black/10"
     >
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true">
         <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
       </svg>
     </button>
 
-    <div class="grid grid-cols-1 gap-0 lg:grid-cols-[1fr_340px]">
+    <div class="grid grid-cols-1 gap-0 md:grid-cols-[1fr_300px] lg:grid-cols-[1fr_340px] short:grid-cols-[1fr_280px]">
       <!-- Detalhes -->
-      <div class="p-6 sm:p-8">
+      <div class="min-w-0 p-5 xs:p-6 sm:p-8">
         <div class="mb-4 flex flex-wrap gap-2" id="mc-tags"></div>
-        <h2 id="mc-title" class="pr-10 font-display text-2xl font-bold uppercase leading-tight text-[var(--text-primary)] sm:text-3xl"></h2>
+        <h2 id="mc-title" class="break-words pr-10 font-display text-xl font-bold uppercase leading-tight text-[var(--text-primary)] xs:text-2xl sm:text-3xl"></h2>
 
         <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[var(--text-secondary)]">
           <span class="flex items-center gap-2">
@@ -80,7 +80,7 @@ const minicursosJson = JSON.stringify(minicursos).replace(/</g, '\\u003c');
       </div>
 
       <!-- Inscrição -->
-      <aside class="border-t border-[var(--border-color)] bg-white/[0.02] p-6 sm:p-8 lg:border-l lg:border-t-0 [.light_&]:bg-slate-50">
+      <aside class="border-t border-[var(--border-color)] bg-white/[0.02] p-5 xs:p-6 sm:p-8 md:border-l md:border-t-0 short:border-l short:border-t-0 [.light_&]:bg-slate-50">
         <h3 class="font-display text-lg font-bold text-[var(--text-primary)]">Inscrição</h3>
 
         <div class="mt-3">
