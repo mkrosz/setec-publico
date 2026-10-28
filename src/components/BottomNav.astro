@@ -39,11 +39,11 @@ const iconPaths: Record<NavIconName, string> = {
 const inactiveClasses =
   'text-[var(--text-secondary)] hover:bg-white/10 [.light_&]:hover:bg-black/5 hover:text-[var(--text-primary)] hover:scale-105 active:scale-95';
 const iconButton =
-  'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] transition-all duration-300 hover:bg-white/10 [.light_&]:hover:bg-black/5 hover:text-[var(--text-primary)] hover:scale-110 active:scale-95';
+  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] transition-all duration-300 hover:bg-white/10 [.light_&]:hover:bg-black/5 hover:text-[var(--text-primary)] hover:scale-110 active:scale-95 xs:h-9 xs:w-9';
 ---
 
 <nav
-  class="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-[var(--border-color)] bg-[var(--nav-bg)] p-1.5 text-xs text-[var(--text-secondary)] shadow-2xl backdrop-blur-xl transition-all duration-300 sm:gap-1 sm:p-2 sm:text-sm"
+  class="bottom-nav fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-0.5 rounded-full border border-[var(--border-color)] bg-[var(--nav-bg)] p-1 text-xs text-[var(--text-secondary)] shadow-2xl backdrop-blur-xl transition-all duration-300 xs:p-1.5 sm:gap-1 sm:p-2 sm:text-sm short:bottom-[calc(0.5rem+env(safe-area-inset-bottom))]"
   aria-label="Navegação principal"
 >
   {
@@ -57,7 +57,7 @@ const iconButton =
           aria-label={item.label}
           aria-current={isActive ? 'page' : undefined}
           class:list={[
-            'relative flex items-center gap-1.5 rounded-full px-3.5 py-2 font-medium transition-all duration-300 ease-out sm:px-4',
+            'relative flex items-center gap-1.5 rounded-full px-3 py-2 font-medium transition-all duration-300 ease-out xs:px-3.5 sm:px-4',
             isActive ? 'bg-[var(--nav-active-bg)] text-[var(--nav-active-text)] shadow-md scale-105' : inactiveClasses,
           ]}
         >
@@ -82,7 +82,7 @@ const iconButton =
     })
   }
 
-  <span class="mx-1 h-5 w-px bg-[var(--border-color)]" aria-hidden="true"></span>
+  <span class="mx-0.5 h-5 w-px shrink-0 bg-[var(--border-color)] xs:mx-1" aria-hidden="true"></span>
 
   {
     event.symplaUrl && (

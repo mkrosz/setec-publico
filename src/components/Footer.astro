@@ -14,13 +14,13 @@ const currentYear = event.ano || new Date().getFullYear();
 const link = 'transition-colors hover:text-[var(--text-primary)]';
 ---
 
-<footer class="mx-auto max-w-6xl px-6 pb-16 pt-10">
+<footer class="mx-auto max-w-6xl px-4 pb-16 pt-10 xs:px-6 2xl:max-w-7xl">
   <div
-    class="flex flex-col items-center justify-between gap-6 border-t border-[var(--border-color)] pt-8 sm:flex-row"
+    class="flex flex-col items-center justify-between gap-6 border-t border-[var(--border-color)] pt-8 md:flex-row"
   >
     <Logo event={event} />
 
-    <nav aria-label="Rodapé" class="flex flex-wrap items-center justify-center gap-6 text-sm text-[var(--text-secondary)]">
+    <nav aria-label="Rodapé" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-[var(--text-secondary)] md:justify-end sm:gap-x-6">
       <a href="/" class={link}>Início</a>
       {eventAtivo && <a href="/#palestrantes" class={link}>Palestrantes</a>}
       {eventAtivo && <a href="/programacao" class={link}>Programação</a>}
@@ -49,7 +49,7 @@ const link = 'transition-colors hover:text-[var(--text-primary)]';
     </nav>
   </div>
 
-  <p class="mt-6 text-center text-xs text-[var(--text-secondary)] sm:text-right">
+  <p class="mt-6 text-center text-xs text-[var(--text-secondary)] md:text-right">
     © {currentYear} {event.siteName}. Todos os direitos reservados.
     <span class="ml-2 text-[10px] opacity-20" title="mkrosz">
       · by <a href="https://www.linkedin.com/in/mike-franguelli" target="_blank" rel="noopener noreferrer" class="transition-opacity hover:opacity-100">mkrosz</a>

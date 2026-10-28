@@ -9,7 +9,7 @@ const { event } = Astro.props;
 ---
 
 <section
-  class="relative z-10 min-h-[104vh] overflow-hidden rounded-bl-[2.5rem] rounded-br-[2.5rem] bg-[var(--bg-primary)] dark:bg-hero-gradient pb-24 pt-16 sm:min-h-[108vh] sm:rounded-bl-[3rem] sm:rounded-br-[3rem] sm:pt-20"
+  class="relative z-10 min-h-[104svh] overflow-hidden rounded-bl-[2.5rem] rounded-br-[2.5rem] bg-[var(--bg-primary)] dark:bg-hero-gradient pb-24 pt-16 sm:min-h-[108svh] sm:rounded-bl-[3rem] sm:rounded-br-[3rem] sm:pt-20 short:min-h-0 short:pb-28 short:pt-12"
 >
   <!-- brilho decorativo -->
   <div
@@ -25,23 +25,23 @@ const { event } = Astro.props;
 
   <!-- Bloco de texto: centralizado no espaço acima do rodapé, deslocado para cima com -mt -->
   <div
-    class="relative -mt-16 mx-auto flex h-full min-h-[calc(104vh-6rem)] w-full max-w-6xl flex-col items-center justify-center px-6 text-center sm:-mt-24 sm:min-h-[calc(108vh-7rem)]"
+    class="hero-content relative -mt-16 mx-auto flex h-full min-h-[calc(104svh-6rem)] w-full max-w-6xl flex-col items-center justify-center px-4 text-center xs:px-6 sm:-mt-24 sm:min-h-[calc(108svh-7rem)] 2xl:max-w-7xl short:mt-0 short:min-h-0"
   >
     {
       event.editionLabel && (
-        <span class="mb-8 inline-flex items-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-1.5 text-xs font-medium uppercase tracking-widest text-[var(--text-primary)]">
+        <span class="mb-8 inline-flex max-w-full items-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-1.5 text-[11px] font-medium uppercase tracking-widest text-[var(--text-primary)] xs:text-xs short:mb-5">
           {event.editionLabel}
         </span>
       )
     }
 
     <h1
-      class="font-display text-5xl font-bold uppercase leading-[0.95] tracking-tight text-[var(--text-primary)] sm:text-6xl md:text-7xl"
+      class="font-display text-[clamp(2rem,13vw,3rem)] font-bold uppercase leading-[0.95] tracking-tight text-[var(--text-primary)] sm:text-6xl md:text-7xl 2xl:text-8xl short:text-5xl"
     >
       Semana de<br />Tecnologia
     </h1>
 
-    <p class="mt-8 max-w-xl text-balance text-base text-[var(--text-secondary)] sm:text-lg">
+    <p class="mt-8 max-w-xl text-balance text-sm text-[var(--text-secondary)] xs:text-base sm:text-lg 2xl:max-w-2xl 2xl:text-xl short:mt-5">
       Explore as fronteiras da inovação, conecte-se com especialistas e mergulhe em minicursos
       práticos. A revolução técnica começa aqui.
     </p>
@@ -49,7 +49,7 @@ const { event } = Astro.props;
 
   <!-- Rodapé do hero: fixo perto da base, fora do bloco centralizado -->
   <div
-    class="absolute inset-x-0 bottom-10 flex w-full flex-col items-center justify-between gap-3 px-8 text-xs uppercase tracking-widest text-[var(--text-secondary)] sm:flex-row sm:px-12 lg:px-20"
+    class="absolute inset-x-0 bottom-10 flex w-full flex-col items-center justify-between gap-3 px-6 text-center text-[11px] uppercase tracking-widest text-[var(--text-secondary)] xs:px-8 xs:text-xs sm:flex-row sm:px-12 sm:text-left lg:px-20 short:bottom-8"
   >
     <span class="text-[var(--text-primary)] font-medium">{event.institution}</span>
     <span class="text-[var(--text-secondary)]">/// Evento Presencial + Minicursos</span>

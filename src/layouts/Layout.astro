@@ -21,7 +21,8 @@ const { title, description = defaultDescription } = Astro.props;
 <html lang="pt-BR" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover libera as áreas seguras (entalhe/barra de gestos); resizes-content encolhe o dvh quando o teclado abre -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <!-- Tema antes da pintura: padrão escuro; 'setec-theme' guarda a escolha (migra a chave antiga 'theme') -->
     <script is:inline>
       (function () {
@@ -52,7 +53,7 @@ const { title, description = defaultDescription } = Astro.props;
       rel="stylesheet"
     />
   </head>
-  <body class="relative min-h-screen pb-24 selection:bg-accent">
+  <body class="relative min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom))] selection:bg-accent">
     <slot />
 
     <BottomNav event={event} />

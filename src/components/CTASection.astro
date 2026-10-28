@@ -10,11 +10,11 @@ interface Props {
 const { event, temMinicursos = false } = Astro.props;
 ---
 
-<section class="mx-auto max-w-6xl px-6 py-10">
-  <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+<section class="mx-auto max-w-6xl px-4 py-10 xs:px-6 2xl:max-w-7xl">
+  <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
     {/* Card Principal: Chamada e Inscrição */}
     <div
-      class="relative flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] dark:bg-gradient-to-br dark:from-neutral-800/70 dark:via-base-900 dark:to-black p-8 lg:col-span-2"
+      class="relative flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] dark:bg-gradient-to-br dark:from-neutral-800/70 dark:via-base-900 dark:to-black p-6 xs:p-8 md:col-span-2"
     >
       <div class="relative">
         {
@@ -27,7 +27,7 @@ const { event, temMinicursos = false } = Astro.props;
         }
 
         <h2
-          class="max-w-lg font-display text-2xl font-normal uppercase leading-tight text-[var(--text-primary)] sm:text-4xl"
+          class="max-w-lg font-display text-xl font-normal uppercase leading-tight text-[var(--text-primary)] xs:text-2xl sm:text-4xl 2xl:max-w-xl"
         >
           Garanta seu lugar no maior evento tech da região.
         </h2>
@@ -47,10 +47,10 @@ const { event, temMinicursos = false } = Astro.props;
                 href={event.symplaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex w-fit items-center gap-2 rounded-full bg-[#ded9f7] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-base-950 transition-transform hover:-translate-y-0.5"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#ded9f7] px-5 py-3 text-center text-xs xs:text-sm sm:w-fit sm:px-6 font-semibold uppercase tracking-wide text-base-950 transition-transform hover:-translate-y-0.5"
               >
                 <span class="text-base-950">Inscreva-se no Sympla</span>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-base-950" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4 shrink-0 text-base-950" aria-hidden="true">
                   <path
                     d="M7 17 17 7M17 7H9M17 7v8"
                     stroke="currentColor"
@@ -64,7 +64,7 @@ const { event, temMinicursos = false } = Astro.props;
             {event.eventoAtivo && temMinicursos && (
               <a
                 href="/programacao?tipo=minicurso"
-                class="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border-color)] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-[var(--text-primary)] transition-colors hover:border-accent"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] px-5 py-3 text-center text-xs xs:text-sm sm:w-fit sm:px-6 font-semibold uppercase tracking-wide text-[var(--text-primary)] transition-colors hover:border-accent"
               >
                 Ver minicursos →
               </a>
@@ -74,8 +74,8 @@ const { event, temMinicursos = false } = Astro.props;
       }
     </div>
 
-    {/* Coluna Direita: Datas e Redes Sociais */}
-    <div class="flex h-full flex-col gap-5">
+    {/* Coluna Direita: Datas e Redes Sociais (lado a lado no tablet, empilhadas no desktop) */}
+    <div class="flex h-full flex-col gap-5 md:col-span-2 md:flex-row lg:col-span-1 lg:flex-col">
       {/* Card de Datas Vindas do Dashboard */}
       <div class="flex-1 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="mb-4 h-7 w-7 text-accent-soft" aria-hidden="true">
@@ -99,7 +99,7 @@ const { event, temMinicursos = false } = Astro.props;
               src="/logo-mascote.png"
               alt=""
               aria-hidden="true"
-              class="pointer-events-none absolute -bottom-0 -right-2 w-36 opacity-100 sm:w-40"
+              class="pointer-events-none absolute -bottom-0 -right-2 w-28 opacity-100 xs:w-36 sm:w-40"
             />
 
             <div class="relative">

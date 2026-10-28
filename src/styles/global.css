@@ -3,7 +3,16 @@
 /* darkMode: 'class' */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Celular deitado ou janela baixa: pouca altura útil */
+@custom-variant short (@media (orientation: landscape) and (max-height: 31.25rem));
+
 @theme {
+  /* breakpoints extras: xs para celulares pequenos e capa de dobráveis (até 359px),
+     3xl e 4xl para monitores grandes (Full HD e QHD/4K) */
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
+
   /* colors */
   --color-base-950: #07060b;
   --color-base-900: #0b0a12;
@@ -88,6 +97,26 @@ html.light {
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Monitores grandes: aumenta a escala base (rem) para o conteúdo não ficar
+   miúdo. Os breakpoints em rem usam o tamanho padrão do navegador, então não mudam. */
+@media (min-width: 120rem) {
+  html {
+    font-size: 112.5%;
+  }
+}
+@media (min-width: 160rem) {
+  html {
+    font-size: 125%;
+  }
+}
+@media (min-width: 240rem) {
+  html {
+    font-size: 150%;
+  }
 }
 
 body {
@@ -95,6 +124,11 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /* brilhos decorativos e textos longos nunca geram rolagem lateral */
+  overflow-x: clip;
+  /* entalhe (notch) no celular deitado */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 ::selection {
@@ -125,6 +159,37 @@ body {
 body.modal-open {
   overflow: hidden;
 }
+
+/* ---------- Dobráveis com tela dividida (Surface Duo, Galaxy Fold em modo dividido) ---------- */
+
+/* Dobradiça vertical (duas telas lado a lado): nada importante fica em cima da dobra */
+@media (horizontal-viewport-segments: 2) {
+  .hero-content {
+    max-width: env(viewport-segment-width 0 0);
+    margin-left: 0;
+  }
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 3rem);
+  }
+  /* Modais e navegação inferior ficam inteiros na tela da direita */
+  .modal-root {
+    padding-left: calc(env(viewport-segment-left 1 0) + 1rem);
+  }
+  .bottom-nav {
+    left: calc(env(viewport-segment-left 1 0) + env(viewport-segment-width 1 0) / 2);
+  }
+}
+
+/* Dobradiça horizontal (aparelho em "modo notebook"): modal só na tela de cima */
+@media (vertical-viewport-segments: 2) {
+  .modal-root {
+    align-items: flex-start;
+  }
+  .modal-root .modal-scroll {
+    max-height: calc(env(viewport-segment-height 0 0) - 2rem);
+  }
+}
 /* ---------- Chips de links dos modais (src/lib/link-chips.ts) ---------- */
 
 /* Largura máxima do texto: abaixo do modal (telas menores) */
@@ -138,6 +203,13 @@ body.modal-open {
   .link-chips {
     --link-text-max: calc((100vw - 56rem) / 2 - 6rem);
     width: max-content;
+  }
+}
+
+/* Monitores grandes (3xl): o modal cresce para max-w-5xl = 64rem */
+@media (min-width: 120rem) {
+  .link-chips {
+    --link-text-max: calc((100vw - 64rem) / 2 - 6rem);
   }
 }
 
