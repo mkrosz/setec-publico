@@ -9,49 +9,119 @@ const { event } = Astro.props;
 ---
 
 <section
-  class="relative z-10 min-h-[104svh] overflow-hidden rounded-bl-[2.5rem] rounded-br-[2.5rem] bg-[var(--bg-primary)] dark:bg-hero-gradient pb-24 pt-16 sm:min-h-[108svh] sm:rounded-bl-[3rem] sm:rounded-br-[3rem] sm:pt-20 short:min-h-0 short:pb-28 short:pt-12"
+  data-hero
+  class="hero relative z-10 overflow-hidden rounded-bl-[2.5rem] rounded-br-[2.5rem] bg-[var(--bg-primary)] dark:bg-hero-gradient sm:rounded-bl-[3rem] sm:rounded-br-[3rem]"
 >
-  <!-- brilho decorativo -->
-  <div
-    class="pointer-events-none absolute -top-32 right-[-10%] h-[420px] w-[420px] rounded-full bg-accent/30 blur-[120px]"
-    aria-hidden="true"
-  >
-  </div>
-  <div
-    class="pointer-events-none absolute -bottom-24 left-[-10%] h-[320px] w-[320px] rounded-full bg-fuchsia-500/20 blur-[110px]"
-    aria-hidden="true"
-  >
-  </div>
-
-  <!-- Bloco de texto: centralizado no espaço acima do rodapé, deslocado para cima com -mt -->
-  <div
-    class="hero-content relative -mt-16 mx-auto flex h-full min-h-[calc(104svh-6rem)] w-full max-w-6xl flex-col items-center justify-center px-4 text-center xs:px-6 sm:-mt-24 sm:min-h-[calc(108svh-7rem)] 2xl:max-w-7xl short:mt-0 short:min-h-0"
-  >
-    {
-      event.editionLabel && (
-        <span class="mb-8 inline-flex max-w-full items-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-1.5 text-[11px] font-medium uppercase tracking-widest text-[var(--text-primary)] xs:text-xs short:mb-5">
-          {event.editionLabel}
-        </span>
-      )
+  <!-- Esconde o texto até o GSAP assumir (só com animação liberada). Se o script
+       falhar, a regra .hero-pending em global.css mostra tudo após alguns segundos. -->
+  <script is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('hero-pending');
     }
+  </script>
 
-    <h1
-      class="font-display text-[clamp(2rem,13vw,3rem)] font-bold uppercase leading-[0.95] tracking-tight text-[var(--text-primary)] sm:text-6xl md:text-7xl 2xl:text-8xl short:text-5xl"
-    >
-      Semana de<br />Tecnologia
-    </h1>
+  <!-- Grade técnica de fundo e brilho atrás do mascote -->
+  <div class="hero-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="hero-halo pointer-events-none absolute" aria-hidden="true"></div>
 
-    <p class="mt-8 max-w-xl text-balance text-sm text-[var(--text-secondary)] xs:text-base sm:text-lg 2xl:max-w-2xl 2xl:text-xl short:mt-5">
-      Explore as fronteiras da inovação, conecte-se com especialistas e mergulhe em minicursos
-      práticos. A revolução técnica começa aqui.
-    </p>
-  </div>
+  <!-- Partículas (Three.js): o mascote feito de pontos de luz -->
+  <div data-hero-scene class="hero-scene pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-  <!-- Rodapé do hero: fixo perto da base, fora do bloco centralizado -->
   <div
-    class="absolute inset-x-0 bottom-10 flex w-full flex-col items-center justify-between gap-3 px-6 text-center text-[11px] uppercase tracking-widest text-[var(--text-secondary)] xs:px-8 xs:text-xs sm:flex-row sm:px-12 sm:text-left lg:px-20 short:bottom-8"
+    class="hero-shell relative mx-auto flex min-h-[100svh] w-full max-w-6xl flex-col px-4 pb-32 pt-6 xs:px-6 sm:pt-8 2xl:max-w-7xl short:min-h-0 short:pb-28 short:pt-5"
   >
-    <span class="text-[var(--text-primary)] font-medium">{event.institution}</span>
-    <span class="text-[var(--text-secondary)]">/// Evento Presencial + Minicursos</span>
+    <!-- Linha de cima -->
+    <div
+      data-hero-meta
+      class="flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--text-secondary)] xs:text-[11px]"
+    >
+      <span class="hero-reveal flex items-center gap-2 text-[var(--text-primary)]">
+        <span class="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_12px_2px] shadow-accent/70"></span>
+        SETEC
+      </span>
+      {event.dateRangeLabel && <span class="hero-reveal text-right">{event.dateRangeLabel}</span>}
+    </div>
+
+    <!-- Texto principal: embaixo no celular, centralizado à esquerda no desktop -->
+    <div
+      data-hero-content
+      class="hero-content mt-auto flex flex-col items-start pt-[44svh] text-left sm:pt-[40svh] lg:my-auto lg:max-w-[46%] lg:pt-0 short:mt-6 short:max-w-[55%] short:pt-0"
+    >
+      {
+        event.editionLabel && (
+          <p
+            data-hero-badge
+            class="hero-reveal mb-5 inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.3em] text-accent-soft xs:text-xs lg:mb-7"
+          >
+            <span class="h-px w-8 bg-current" aria-hidden="true"></span>
+            <span class="sr-only">{event.editionLabel}</span>
+            <span data-hero-badge-text aria-hidden="true">{event.editionLabel}</span>
+          </p>
+        )
+      }
+
+      <h1
+        class="font-display text-[clamp(2.6rem,12.5vw,4.25rem)] font-bold uppercase leading-[0.9] tracking-[-0.02em] text-[var(--text-primary)] sm:text-7xl lg:text-[clamp(4.5rem,6.6vw,7.5rem)] short:text-5xl"
+      >
+        <span class="hero-line block overflow-hidden pb-[0.06em]">
+          <span class="hero-line-inner hero-reveal block">Semana de</span>
+        </span>{' '}
+        <span class="hero-line block overflow-hidden pb-[0.06em]">
+          <span class="hero-line-inner hero-reveal hero-title-accent block">Tecnologia</span>
+        </span>
+      </h1>
+
+      <p
+        data-hero-copy
+        class="hero-reveal mt-6 max-w-md text-pretty text-sm leading-relaxed text-[var(--text-secondary)] xs:text-base lg:mt-8 lg:text-lg 3xl:max-w-lg short:mt-4"
+      >
+        Explore as fronteiras da inovação, conecte-se com especialistas e mergulhe em minicursos
+        práticos. A revolução técnica começa aqui.
+      </p>
+
+      {
+        (event.eventoAtivo || event.symplaUrl) && (
+          <div data-hero-actions class="mt-8 flex w-full flex-col gap-3 xs:w-auto xs:flex-row lg:mt-10 short:mt-5">
+            {event.eventoAtivo && (
+              <a
+                href="/programacao"
+                class="hero-reveal group inline-flex items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] px-6 py-3 text-sm font-semibold text-[var(--bg-primary)] transition-transform hover:-translate-y-0.5"
+              >
+                Ver programação
+                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+              </a>
+            )}
+            {event.symplaUrl && (
+              <a
+                href={event.symplaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hero-reveal inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-accent"
+              >
+                Inscreva-se no Sympla
+                <span class="sr-only">(abre em nova aba)</span>
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+
+    <!-- Linha de baixo -->
+    <div
+      data-hero-foot
+      class="mt-10 flex flex-col gap-2 border-t border-[var(--border-color)] pt-5 font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--text-secondary)] xs:text-[11px] sm:flex-row sm:items-center sm:justify-between lg:mt-0 short:mt-6"
+    >
+      <span class="hero-reveal text-[var(--text-primary)]">{event.institution}</span>
+      <span class="hero-reveal">/// Evento presencial + minicursos</span>
+      <span class="hero-reveal hidden items-center gap-3 md:inline-flex" aria-hidden="true">
+        Role
+        <span class="hero-scroll-line"></span>
+      </span>
+    </div>
   </div>
 </section>
+
+<script>
+  import '@/scripts/hero';
+</script>

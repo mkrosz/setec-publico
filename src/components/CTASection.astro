@@ -5,34 +5,72 @@ interface Props {
   event: EventInfo;
   /** Há minicursos publicados? Sem minicursos, o texto e o botão "Ver minicursos" não aparecem. */
   temMinicursos?: boolean;
+  /** Início e fim do evento (ISO com fuso), da primeira e da última atividade. Sem eles, o card mostra só a data. */
+  eventStart?: string;
+  eventEnd?: string;
 }
 
-const { event, temMinicursos = false } = Astro.props;
+const { event, temMinicursos = false, eventStart = '', eventEnd = '' } = Astro.props;
+
+// Estado inicial calculado no servidor; o script atualiza no navegador
+const now = Date.now();
+const startMs = Date.parse(eventStart);
+const endMs = Date.parse(eventEnd);
+const phase = Number.isNaN(startMs)
+  ? 'date'
+  : now < startMs
+    ? 'before'
+    : !Number.isNaN(endMs) && now < endMs
+      ? 'during'
+      : 'date';
+
+function parts(ms: number) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return {
+    dias: Math.floor(total / 86400),
+    horas: Math.floor((total % 86400) / 3600),
+    min: Math.floor((total % 3600) / 60),
+    seg: total % 60,
+  };
+}
+const initial = parts(phase === 'before' ? startMs - now : 0);
+const units = [
+  { key: 'dias', label: 'Dias' },
+  { key: 'horas', label: 'Horas' },
+  { key: 'min', label: 'Min' },
+  { key: 'seg', label: 'Seg' },
+] as const;
 ---
 
-<section class="mx-auto max-w-6xl px-4 py-10 xs:px-6 2xl:max-w-7xl">
-  <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-    {/* Card Principal: Chamada e Inscrição */}
+<section class="mx-auto max-w-6xl px-4 pb-10 pt-6 xs:px-6 2xl:max-w-7xl">
+  <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
+    {/* Card principal: chamada e inscrição, no clima da Hero */}
     <div
-      class="relative flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] dark:bg-gradient-to-br dark:from-neutral-800/70 dark:via-base-900 dark:to-black p-6 xs:p-8 md:col-span-2"
+      class="cta-main relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-color)] p-6 xs:p-8 sm:p-10 md:col-span-2"
     >
+      <div class="cta-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="cta-halo pointer-events-none absolute" aria-hidden="true"></div>
+
       <div class="relative">
         {
           event.eventoAtivo && (
-            <span class="mb-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" aria-hidden="true" />
-              Inscrições Abertas
+            <span class="mb-6 inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-emerald-700 dark:text-emerald-300 xs:text-xs">
+              <span class="relative flex h-2 w-2" aria-hidden="true">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70 motion-reduce:animate-none dark:bg-emerald-400" />
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+              </span>
+              Inscrições abertas
             </span>
           )
         }
 
         <h2
-          class="max-w-lg font-display text-xl font-normal uppercase leading-tight text-[var(--text-primary)] xs:text-2xl sm:text-4xl 2xl:max-w-xl"
+          class="max-w-lg font-display text-2xl font-bold uppercase leading-[0.95] tracking-tight text-[var(--text-primary)] xs:text-3xl sm:text-5xl 2xl:max-w-xl"
         >
           Garanta seu lugar no maior evento tech da região.
         </h2>
 
-        <p class="mt-4 max-w-md text-sm text-[var(--text-secondary)] sm:text-base">
+        <p class="mt-5 max-w-md text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
           {temMinicursos
             ? 'As inscrições para as palestras são feitas pelo Sympla. Os minicursos têm vagas limitadas e a inscrição é feita direto na programação.'
             : 'As inscrições para as palestras são feitas pelo Sympla.'}
@@ -40,33 +78,29 @@ const { event, temMinicursos = false } = Astro.props;
       </div>
 
       {
-        (event.symplaUrl || event.eventoAtivo) && (
-          <div class="relative mt-8 flex flex-wrap items-center gap-3">
+        (event.symplaUrl || (event.eventoAtivo && temMinicursos)) && (
+          <div class="relative mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
             {event.symplaUrl && (
               <a
                 href={event.symplaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#ded9f7] px-5 py-3 text-center text-xs xs:text-sm sm:w-fit sm:px-6 font-semibold uppercase tracking-wide text-base-950 transition-transform hover:-translate-y-0.5"
+                class="group inline-flex items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] px-6 py-3 text-sm font-semibold text-[var(--bg-primary)] transition-transform hover:-translate-y-0.5"
               >
-                <span class="text-base-950">Inscreva-se no Sympla</span>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4 shrink-0 text-base-950" aria-hidden="true">
-                  <path
-                    d="M7 17 17 7M17 7H9M17 7v8"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
+                Inscreva-se no Sympla
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">
+                  <path d="M7 17 17 7M17 7H9M17 7v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
+                <span class="sr-only">(abre em nova aba)</span>
               </a>
             )}
             {event.eventoAtivo && temMinicursos && (
               <a
                 href="/programacao?tipo=minicurso"
-                class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] px-5 py-3 text-center text-xs xs:text-sm sm:w-fit sm:px-6 font-semibold uppercase tracking-wide text-[var(--text-primary)] transition-colors hover:border-accent"
+                class="group inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-accent"
               >
-                Ver minicursos →
+                Ver minicursos
+                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
               </a>
             )}
           </div>
@@ -74,37 +108,77 @@ const { event, temMinicursos = false } = Astro.props;
       }
     </div>
 
-    {/* Coluna Direita: Datas e Redes Sociais (lado a lado no tablet, empilhadas no desktop) */}
+    {/* Coluna direita: contagem/datas e redes (lado a lado no tablet, empilhadas no desktop) */}
     <div class="flex h-full flex-col gap-5 md:col-span-2 md:flex-row lg:col-span-1 lg:flex-col">
-      {/* Card de Datas Vindas do Dashboard */}
-      <div class="flex-1 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="mb-4 h-7 w-7 text-accent-soft" aria-hidden="true">
-          <path
-            d="M7 3v3M17 3v3M4 8.5h16M5 5.5h14A1.5 1.5 0 0 1 20.5 7v12A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5Z"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        {event.dateRangeLabel && <h3 class="font-display text-xl font-normal text-[var(--text-primary)]">{event.dateRangeLabel}</h3>}
-        <p class="mt-2 text-sm text-[var(--text-secondary)]">{event.dateRangeDescription}</p>
+      {/* Card de datas: contagem regressiva antes, "acontecendo agora" durante, a data depois */}
+      <div
+        data-countdown
+        data-phase={phase}
+        data-start={eventStart || undefined}
+        data-end={eventEnd || undefined}
+        class="flex-1 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6"
+      >
+        <div data-phase-panel="before" hidden={phase !== 'before'}>
+          <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-accent-soft">Faltam</p>
+          <div class="mt-3 grid grid-cols-4 gap-2" role="timer" aria-live="off">
+            {
+              units.map((u) => (
+                <div class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)]/40 px-1 py-2.5 text-center">
+                  <span data-unit={u.key} class="block font-display text-2xl font-bold tabular-nums text-[var(--text-primary)] xs:text-3xl">
+                    {String(initial[u.key]).padStart(2, '0')}
+                  </span>
+                  <span class="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--text-secondary)] xs:text-[10px]">
+                    {u.label}
+                  </span>
+                </div>
+              ))
+            }
+          </div>
+          {event.dateRangeLabel && <p class="mt-4 text-sm text-[var(--text-secondary)]">{event.dateRangeLabel}</p>}
+        </div>
+
+        <div data-phase-panel="during" hidden={phase !== 'during'}>
+          <span class="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-emerald-700 dark:text-emerald-300">
+            <span class="relative flex h-2 w-2" aria-hidden="true">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70 motion-reduce:animate-none" />
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            Acontecendo agora
+          </span>
+          {event.dateRangeLabel && <h3 class="mt-4 font-display text-xl font-semibold text-[var(--text-primary)]">{event.dateRangeLabel}</h3>}
+          <p class="mt-2 text-sm text-[var(--text-secondary)]">{event.dateRangeDescription}</p>
+        </div>
+
+        <div data-phase-panel="date" hidden={phase !== 'date'}>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="mb-4 h-7 w-7 text-accent-soft" aria-hidden="true">
+            <path
+              d="M7 3v3M17 3v3M4 8.5h16M5 5.5h14A1.5 1.5 0 0 1 20.5 7v12A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5Z"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          {event.dateRangeLabel && <h3 class="font-display text-xl font-semibold text-[var(--text-primary)]">{event.dateRangeLabel}</h3>}
+          <p class="mt-2 text-sm text-[var(--text-secondary)]">{event.dateRangeDescription}</p>
+        </div>
       </div>
 
-      {/* Card do Instagram vindo do Dashboard (oculto sem link configurado) */}
+      {/* Card do Instagram (oculto sem link configurado) */}
       {
         event.instagramUrl && (
-          <div class="relative flex-1 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6">
+          <div class="group relative flex-1 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6 transition-colors hover:border-accent/50">
             <img
               src="/logo-mascote.png"
               alt=""
               aria-hidden="true"
-              class="pointer-events-none absolute -bottom-0 -right-2 w-28 opacity-100 xs:w-36 sm:w-40"
+              loading="lazy"
+              class="pointer-events-none absolute -bottom-0 -right-2 w-28 origin-bottom-right transition-transform duration-500 ease-out group-hover:-rotate-6 group-hover:scale-105 motion-reduce:transition-none xs:w-36 sm:w-40"
             />
 
             <div class="relative">
               <span class="mb-4 block text-2xl font-medium leading-none text-accent-soft" aria-hidden="true">@</span>
-              <h3 class="font-display text-xl font-normal text-[var(--text-primary)]">Siga nas Redes</h3>
+              <h3 class="font-display text-xl font-semibold text-[var(--text-primary)]">Siga nas redes</h3>
               <p class="mt-2 text-sm text-[var(--text-secondary)]">Acompanhe todo o evento.</p>
               <a
                 href={event.instagramUrl}
@@ -112,7 +186,7 @@ const { event, temMinicursos = false } = Astro.props;
                 rel="noopener noreferrer"
                 class="mt-3 inline-block text-sm font-medium text-accent-soft transition-transform hover:-translate-y-0.5"
               >
-                Acessar Instagram ↗
+                Acessar Instagram ↗<span class="sr-only"> (abre em nova aba)</span>
               </a>
             </div>
           </div>
@@ -121,3 +195,41 @@ const { event, temMinicursos = false } = Astro.props;
     </div>
   </div>
 </section>
+
+<script>
+  // Contagem regressiva do card de datas: troca de painel quando o evento começa e termina
+  const card = document.querySelector<HTMLElement>('[data-countdown]');
+  const start = Date.parse(card?.dataset.start ?? '');
+  const end = Date.parse(card?.dataset.end ?? '');
+
+  if (card && !Number.isNaN(start)) {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const units = {
+      dias: card.querySelector<HTMLElement>('[data-unit="dias"]'),
+      horas: card.querySelector<HTMLElement>('[data-unit="horas"]'),
+      min: card.querySelector<HTMLElement>('[data-unit="min"]'),
+      seg: card.querySelector<HTMLElement>('[data-unit="seg"]'),
+    };
+
+    const tick = () => {
+      const now = Date.now();
+      const phase = now < start ? 'before' : !Number.isNaN(end) && now < end ? 'during' : 'date';
+      if (card.dataset.phase !== phase) {
+        card.dataset.phase = phase;
+        card.querySelectorAll<HTMLElement>('[data-phase-panel]').forEach((panel) => {
+          panel.hidden = panel.dataset.phasePanel !== phase;
+        });
+      }
+      if (phase === 'before') {
+        const total = Math.floor((start - now) / 1000);
+        if (units.dias) units.dias.textContent = pad(Math.floor(total / 86400));
+        if (units.horas) units.horas.textContent = pad(Math.floor((total % 86400) / 3600));
+        if (units.min) units.min.textContent = pad(Math.floor((total % 3600) / 60));
+        if (units.seg) units.seg.textContent = pad(total % 60);
+      }
+    };
+
+    tick();
+    setInterval(tick, 1000);
+  }
+</script>

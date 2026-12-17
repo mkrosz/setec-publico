@@ -271,3 +271,253 @@ body.modal-open {
     scrollbar-color: rgba(148, 163, 184, 0.6) transparent;
   }
 }
+
+/* ---------- Hero de partículas (src/components/Hero.astro + src/scripts/hero) ---------- */
+
+/* Até o GSAP assumir, o texto fica escondido. Se o script não rodar,
+   a animação de segurança mostra tudo depois de 3,5 s. */
+.hero-pending .hero-reveal {
+  opacity: 0;
+  animation: hero-failsafe 0s 3.5s forwards;
+}
+@keyframes hero-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+.hero {
+  --hero-grid-line: rgba(255, 255, 255, 0.045);
+  --hero-halo: rgba(168, 85, 247, 0.32);
+}
+html.light .hero {
+  --hero-grid-line: rgba(15, 23, 42, 0.06);
+  --hero-halo: rgba(168, 85, 247, 0.18);
+}
+
+/* Grade fina que some nas bordas */
+.hero-grid {
+  background-image:
+    linear-gradient(var(--hero-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 45%, #000 20%, transparent 75%);
+}
+
+/* Brilho atrás do mascote: em cima no celular, à direita no desktop */
+.hero-halo {
+  left: 50%;
+  top: 26%;
+  width: min(120vw, 44rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--hero-halo) 0%, transparent 62%);
+  filter: blur(20px);
+}
+@media (min-aspect-ratio: 21/20) {
+  .hero-halo {
+    left: 71%;
+    top: 50%;
+    width: min(60vw, 52rem);
+  }
+}
+
+.hero-scene {
+  opacity: 0;
+  visibility: hidden;
+}
+.hero-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Segunda linha do título em degradê */
+.hero-title-accent {
+  background: linear-gradient(90deg, #f5f3ff 0%, #c4b5fd 45%, #e879f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html.light .hero-title-accent {
+  background-image: linear-gradient(90deg, #0f172a 0%, #6d28d9 50%, #c026d3 100%);
+}
+
+.hero-line-inner {
+  transform-origin: 0 100%;
+  will-change: transform;
+}
+
+/* Linha de baixo: a borda se desenha da esquerda para a direita (--line 0 → 1) */
+[data-hero-foot] {
+  --line: 1;
+  border-top-color: transparent;
+  background: linear-gradient(var(--border-color), var(--border-color)) top left / calc(var(--line) * 100%) 1px no-repeat;
+}
+
+.hero-scroll-line {
+  position: relative;
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  overflow: hidden;
+  background: var(--border-color);
+}
+.hero-scroll-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform: translateX(-100%);
+  animation: hero-scroll-line 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes hero-scroll-line {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-line::after {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* ---------- Apoiadores (src/components/PartnersMarquee.astro) ---------- */
+
+/* Mesmo clima da Hero: fundo escuro arroxeado com um brilho no alto */
+.partners {
+  background:
+    radial-gradient(55% 90% at 50% 0%, rgba(124, 58, 237, 0.16), transparent 70%),
+    var(--color-base-900);
+}
+html.light .partners {
+  background:
+    radial-gradient(55% 90% at 50% 0%, rgba(168, 85, 247, 0.1), transparent 70%),
+    #f7f5fc;
+}
+
+/* Logos entram e saem esmaecendo, nos dois temas */
+.partners-rail {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+/* Reduzir movimento: carrossel parado, sem cópias, logos centralizados */
+@media (prefers-reduced-motion: reduce) {
+  .partners-track {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 2rem;
+    padding-right: 1rem;
+    animation: none;
+  }
+  .partners-track [data-dup] {
+    display: none;
+  }
+  .partners-rail {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ---------- Selo ao vivo dos cards (src/scripts/live-badges.ts) ---------- */
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+}
+.live-badge[hidden] {
+  display: none;
+}
+.live-badge[data-state='now'] {
+  background: #10b981;
+  box-shadow: 0 0 20px -4px rgba(16, 185, 129, 0.8);
+}
+.live-badge[data-state='soon'] {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+.live-dot {
+  position: relative;
+  height: 0.375rem;
+  width: 0.375rem;
+  border-radius: 9999px;
+  background: currentColor;
+}
+.live-badge[data-state='now'] .live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  animation: live-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.live-badge[data-state='soon'] .live-dot {
+  background: #c4b5fd;
+}
+@keyframes live-ping {
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-badge .live-dot::after {
+    animation: none;
+  }
+}
+
+/* Carrossel dos destaques no celular: desliza de lado, sem barra de rolagem */
+.cards-rail {
+  scrollbar-width: none;
+  scroll-padding-inline: 1rem;
+}
+.cards-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Chamada final (src/components/CTASection.astro) ---------- */
+
+.cta-main {
+  background: linear-gradient(135deg, #1a0f2e 0%, var(--color-base-900) 55%, var(--color-base-950) 100%);
+}
+html.light .cta-main {
+  background: linear-gradient(135deg, #f5f0ff 0%, #ffffff 60%);
+}
+.cta-grid {
+  background-image:
+    linear-gradient(var(--hero-grid-line, rgba(255, 255, 255, 0.045)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hero-grid-line, rgba(255, 255, 255, 0.045)) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 85% 10%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(ellipse 70% 90% at 85% 10%, #000 10%, transparent 70%);
+}
+html.light .cta-grid {
+  --hero-grid-line: rgba(15, 23, 42, 0.06);
+}
+.cta-halo {
+  right: -10%;
+  top: -40%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.32) 0%, transparent 65%);
+  filter: blur(20px);
+}
+html.light .cta-halo {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.16) 0%, transparent 65%);
+}

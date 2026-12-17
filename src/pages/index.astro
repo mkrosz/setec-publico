@@ -8,6 +8,8 @@ import SessionModal from '@/components/SessionModal.astro';
 import MinicursoModal from '@/components/MinicursoModal.astro';
 import CTASection from '@/components/CTASection.astro';
 import Footer from '@/components/Footer.astro';
+import SectionKicker from '@/components/SectionKicker.astro';
+import { isoInSaoPaulo } from '@/lib/dates';
 import {
   getEventInfo,
   getFeaturedSessions,
@@ -55,6 +57,14 @@ const destaques: Destaque[] = [
   .sort((a, b) => scheduleKey(a).localeCompare(scheduleKey(b)))
   .slice(0, MAX_DESTAQUES);
 
+// Início e fim do evento para a contagem regressiva do CTA: a primeira e a
+// última atividade com data e hora (palestras e minicursos)
+const agenda = [...sessions, ...minicursos]
+  .map((item) => ({ start: isoInSaoPaulo(item.date, item.timeStart), end: isoInSaoPaulo(item.date, item.timeEnd || item.timeStart) }))
+  .filter((item) => item.start);
+const eventStart = agenda.map((a) => a.start).sort()[0] ?? '';
+const eventEnd = agenda.map((a) => a.end).sort().at(-1) ?? '';
+
 const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.editionShort}` : 'Semana de Tecnologia — SETEC';
 ---
 
@@ -67,44 +77,70 @@ const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.e
       <>
         <PartnersMarquee partners={partners} />
 
-        <section id="palestrantes" class="mx-auto max-w-6xl scroll-mt-6 px-4 py-16 xs:px-6 2xl:max-w-7xl">
-          <div class="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <section id="palestrantes" class="mx-auto max-w-6xl scroll-mt-6 px-4 pb-8 pt-16 xs:px-6 2xl:max-w-7xl">
+          <div class="mb-10 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end" data-reveal>
             <div>
-              <h2 class="font-display text-2xl font-bold uppercase text-[var(--text-primary)] xs:text-3xl sm:text-4xl 2xl:text-5xl">
+              <SectionKicker class="mb-4">Próximas atividades</SectionKicker>
+              <h2 class="font-display text-3xl font-bold uppercase leading-[0.95] tracking-tight text-[var(--text-primary)] xs:text-4xl sm:text-5xl 2xl:text-6xl">
                 Programação<br />em destaque
               </h2>
             </div>
-            <a
-              href="/programacao"
-              class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] px-5 py-2.5 text-sm xs:w-auto font-medium text-[var(--text-primary)] transition-colors hover:border-accent hover:text-accent [.light_&]:hover:text-violet-700"
-            >
-              Ver Programação Completa →
-            </a>
+            {/* Sem atividades, o card vazio já traz o botão: evita dois seguidos */}
+            {destaques.length > 0 && (
+              <a
+                href="/programacao"
+                class="group inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-accent xs:w-auto"
+              >
+                Ver programação completa
+                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+              </a>
+            )}
           </div>
-
-          <p class="mb-6 flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-[var(--text-secondary)]">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-3.5 w-3.5" aria-hidden="true">
-              <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.6" />
-              <path d="M12 8v4l2.5 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            Próximas atividades
-          </p>
 
           {
             destaques.length > 0 ? (
-              <div class="cards-grid grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:gap-6 short:grid-cols-2 sm:short:grid-cols-3">
-                {destaques.map((item) =>
-                  item.tipo === 'palestra' ? (
-                    <SessionCard session={item.session} speakers={item.session.speakers} showDay />
-                  ) : (
-                    <MinicursoCard minicurso={item.minicurso} showDay />
-                  ),
-                )}
+              <div
+                class="cards-grid cards-rail -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 xs:-mx-6 xs:px-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 2xl:gap-6 short:mx-0 short:grid short:grid-cols-2 short:overflow-visible short:px-0 sm:short:grid-cols-3"
+                data-reveal-stagger
+              >
+                {destaques.map((item) => (
+                  <div class="w-[78%] shrink-0 snap-start xs:w-[72%] sm:w-auto short:w-auto">
+                    {item.tipo === 'palestra' ? (
+                      <SessionCard session={item.session} speakers={item.session.speakers} showDay />
+                    ) : (
+                      <MinicursoCard minicurso={item.minicurso} showDay />
+                    )}
+                  </div>
+                ))}
               </div>
             ) : (
-              <p class="py-8 text-left text-sm text-[var(--text-secondary)]">
-                Nenhuma palestra ou minicurso agendado para os próximos horários.
-              </p>
+              <div
+                class="relative flex flex-col items-start gap-6 overflow-hidden rounded-2xl border border-dashed border-[var(--border-color)] bg-[var(--card-bg)] p-6 xs:p-8 sm:flex-row sm:items-center sm:p-10"
+                data-reveal
+              >
+                <img
+                  src="/logo-mascote.png"
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  class="h-24 w-auto shrink-0 -rotate-6 drop-shadow-[0_12px_30px_rgba(168,85,247,0.35)] sm:h-28"
+                />
+                <div class="flex-1">
+                  <h3 class="font-display text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">
+                    Nenhuma atividade nos próximos horários
+                  </h3>
+                  <p class="mt-2 max-w-lg text-sm text-[var(--text-secondary)] sm:text-base">
+                    Confira a programação completa para ver tudo o que já aconteceu e o que ainda vem por aí.
+                  </p>
+                </div>
+                <a
+                  href="/programacao"
+                  class="group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] px-6 py-3 text-sm font-semibold text-[var(--bg-primary)] transition-transform hover:-translate-y-0.5 sm:w-auto"
+                >
+                  Ver programação completa
+                  <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+                </a>
+              </div>
             )
           }
         </section>
@@ -115,6 +151,10 @@ const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.e
     )
   }
 
-  <CTASection event={event} temMinicursos={minicursos.length > 0} />
+  <CTASection event={event} temMinicursos={minicursos.length > 0} eventStart={eventStart} eventEnd={eventEnd} />
   <Footer event={event} />
 </Layout>
+
+<script>
+  import '@/scripts/reveal';
+</script>

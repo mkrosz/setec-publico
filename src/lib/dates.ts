@@ -14,3 +14,9 @@ export function scheduleLabel(item: { date?: string; timeStart: string; timeEnd:
   const day = showDay ? shortDayLabel(item.date) : '';
   return [day, time].filter(Boolean).join(' • ');
 }
+
+/** Data e hora de São Paulo em ISO ("2026-10-05T13:30:00-03:00"), ou "" se faltar algo. */
+export function isoInSaoPaulo(date: string | null | undefined, time: string | null | undefined): string {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !time || !/^\d{2}:\d{2}/.test(time)) return '';
+  return `${date}T${time.slice(0, 5)}:00-03:00`;
+}

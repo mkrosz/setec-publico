@@ -1,5 +1,6 @@
 ---
 import type { Partner, PartnerTier } from '@/lib/types';
+import SectionKicker from '@/components/SectionKicker.astro';
 
 interface Props {
   partners: Partner[];
@@ -10,28 +11,13 @@ const { partners = [] } = Astro.props;
 // Ordem de destaque: do maior para o menor
 const TIER_ORDER: PartnerTier[] = ['MASTER', 'DIAMOND', 'TITANIUM', 'PLATINUM', 'GOLD'];
 
-// Tamanho da logo e estilo do badge por cota
-const TIER_STYLES: Record<PartnerTier, { img: string; badge: string }> = {
-  MASTER: {
-    img: 'h-16 max-w-[260px] sm:h-24',
-    badge: 'bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white',
-  },
-  DIAMOND: {
-    img: 'h-14 max-w-[220px] sm:h-20',
-    badge: 'bg-gradient-to-r from-cyan-400 to-sky-500 text-white',
-  },
-  TITANIUM: {
-    img: 'h-12 max-w-[190px] sm:h-16',
-    badge: 'bg-gradient-to-r from-slate-400 to-slate-600 text-white',
-  },
-  PLATINUM: {
-    img: 'h-10 max-w-[160px] sm:h-14',
-    badge: 'bg-gradient-to-r from-zinc-200 to-zinc-400 text-zinc-900',
-  },
-  GOLD: {
-    img: 'h-8 max-w-[130px] sm:h-10',
-    badge: 'bg-gradient-to-r from-amber-300 to-yellow-500 text-amber-950',
-  },
+// Tamanho da logo e cor do ponto do selo por cota
+const TIER_STYLES: Record<PartnerTier, { img: string; dot: string }> = {
+  MASTER: { img: 'h-16 max-w-[260px] sm:h-24', dot: 'bg-gradient-to-br from-fuchsia-400 to-purple-600' },
+  DIAMOND: { img: 'h-14 max-w-[220px] sm:h-20', dot: 'bg-gradient-to-br from-cyan-300 to-sky-500' },
+  TITANIUM: { img: 'h-12 max-w-[190px] sm:h-16', dot: 'bg-gradient-to-br from-slate-300 to-slate-500' },
+  PLATINUM: { img: 'h-10 max-w-[160px] sm:h-14', dot: 'bg-gradient-to-br from-zinc-100 to-zinc-400' },
+  GOLD: { img: 'h-8 max-w-[130px] sm:h-10', dot: 'bg-gradient-to-br from-amber-300 to-yellow-500' },
 };
 
 function getTier(partner: Partner): PartnerTier | null {
@@ -50,40 +36,37 @@ const validPartners = partners
   });
 
 // Duplica a lista para dar efeito de scroll infinito contínuo no marquee.
-const loopedPartners =
-  validPartners.length > 0
-    ? [...validPartners, ...validPartners, ...validPartners, ...validPartners]
-    : [];
+// As cópias ficam ocultas para leitores de tela e somem com "reduzir movimento".
+const loopedPartners = [0, 1, 2, 3].flatMap((copy) => validPartners.map((p) => ({ ...p, copy })));
 ---
 
 {
   loopedPartners.length > 0 && (
-    <section class="relative z-0 -mt-14 border-y border-[var(--border-color)] bg-[#0d1015] [.light_&]:bg-[#f7f7f7] pb-4 pt-20 sm:-mt-20 sm:pt-24">
-      <p class="mb-1 text-center text-xs font-medium uppercase tracking-[0.25em] text-[var(--text-secondary)] opacity-60">
-        Colaboradores &amp; Parceiros do Evento
-      </p>
+    <section class="partners relative z-0 -mt-14 border-b border-[var(--border-color)] pb-6 pt-20 sm:-mt-20 sm:pt-24">
+      <div class="flex justify-center px-4" data-reveal>
+        <SectionKicker center>Colaboradores &amp; parceiros</SectionKicker>
+      </div>
 
-      <div class="relative overflow-hidden py-3">
-        {/* Degradê lateral para suavizar a entrada e saída das logos */}
-        <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-[#0d1015] [.light_&]:from-[#f7f7f7] to-transparent sm:w-32" aria-hidden="true"></div>
-        <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-[#0d1015] [.light_&]:from-[#f7f7f7] to-transparent sm:w-32" aria-hidden="true"></div>
-
-        <div class="flex w-max animate-marquee items-end gap-16 px-4 pr-16">
+      <div class="partners-rail group relative mt-4 overflow-hidden py-3">
+        <div class="partners-track flex w-max animate-marquee items-end gap-16 px-4 pr-16 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
           {
-            loopedPartners.map(({ partner, tier }) => {
+            loopedPartners.map(({ partner, tier, copy }) => {
               const styles = TIER_STYLES[tier ?? 'GOLD'];
               return (
-                <div class="flex flex-col items-center justify-center gap-2 p-1 opacity-80 transition-transform duration-300 hover:scale-110 hover:opacity-100">
+                <div
+                  data-dup={copy > 0 ? '' : undefined}
+                  aria-hidden={copy > 0 ? 'true' : undefined}
+                  class="flex flex-col items-center justify-center gap-2.5 p-1 opacity-80 transition-[transform,opacity] duration-300 hover:scale-110 hover:opacity-100"
+                >
                   <img
                     src={partner.logoUrl}
-                    alt={partner.name || 'Logo do patrocinador'}
+                    alt={copy > 0 ? '' : partner.name || 'Logo do patrocinador'}
                     class={`w-auto object-contain ${styles.img}`}
                     loading="lazy"
                   />
                   {tier && (
-                    <span
-                      class={`rounded-full px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest ${styles.badge}`}
-                    >
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--text-secondary)]">
+                      <span class={`h-1.5 w-1.5 rounded-full ${styles.dot}`} aria-hidden="true" />
                       {tier}
                     </span>
                   )}

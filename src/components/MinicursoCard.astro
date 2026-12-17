@@ -3,7 +3,7 @@ import type { Minicurso } from '@/lib/types';
 import SpeakerAvatars from '@/components/SpeakerAvatars.astro';
 import { joinNames, speakerPhotos } from '@/lib/speakers';
 import { periodOf } from '@/lib/periods';
-import { scheduleLabel } from '@/lib/dates';
+import { isoInSaoPaulo, scheduleLabel } from '@/lib/dates';
 
 interface Props {
   minicurso: Minicurso;
@@ -30,6 +30,8 @@ const statusLabel =
   type="button"
   data-minicurso-trigger={minicurso.id}
   data-minicurso-card
+  data-live-start={isoInSaoPaulo(minicurso.date, minicurso.timeStart) || undefined}
+  data-live-end={isoInSaoPaulo(minicurso.date, minicurso.timeEnd) || undefined}
   data-session-card
   data-tipo="minicurso"
   data-day-id={String(dayId || minicurso.dayId || '').toLowerCase().trim()}
@@ -61,6 +63,10 @@ const statusLabel =
   <div class="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2 xs:inset-x-4 xs:top-4">
     <!-- Selo que diferencia o minicurso de uma palestra -->
     <div class="flex min-w-0 flex-col items-start gap-1.5">
+      <span data-live-badge hidden class="live-badge">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span data-live-label></span>
+      </span>
       <span class="flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-lg">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-3.5 w-3.5" aria-hidden="true">
           <path d="M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 2.5 9 2.5 12 0v-5M22 10v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -122,6 +128,8 @@ const statusLabel =
 </button>
 
 <script>
+  import '@/scripts/live-badges';
+
   function setupMinicursoSlides() {
     document.querySelectorAll('[data-minicurso-card]').forEach((card) => {
       const slides = card.querySelectorAll<HTMLImageElement>('.minicurso-slide');

@@ -1,0 +1,24 @@
+---
+/**
+ * Etiqueta acima dos títulos de seção, no mesmo estilo da Hero
+ * ("—— XXXIII"): traço, letra mono espaçada e roxo.
+ */
+interface Props {
+  /** Centraliza com traços dos dois lados. */
+  center?: boolean;
+  class?: string;
+}
+
+const { center = false, class: className = '' } = Astro.props;
+---
+
+<p
+  class:list={[
+    'inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.3em] text-accent-soft xs:text-xs',
+    className,
+  ]}
+>
+  <span class="h-px w-8 shrink-0 bg-current" aria-hidden="true"></span>
+  <slot />
+  {center && <span class="h-px w-8 shrink-0 bg-current" aria-hidden="true" />}
+</p>
