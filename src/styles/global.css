@@ -316,6 +316,36 @@ body.modal-open {
   }
 }
 
+/* Página 404 (src/pages/404.astro): ocupa a tela inteira, sem a folga de baixo
+   do body; véu escuro atrás do número e dos botões, pixels nas bordas */
+body:has([data-notfound]) {
+  padding-bottom: 0;
+}
+/* A 404 fica sem navegação: sem o botão do menu (celular) e sem a barra
+   flutuante (desktop). Os dois botões da página já levam ao site. */
+body:has([data-notfound]) [data-mobile-menu],
+body:has([data-notfound]) .bottom-nav {
+  display: none;
+}
+.notfound-scrim {
+  background: radial-gradient(
+    ellipse 58% 40% at 50% 50%,
+    var(--bg-primary) 0%,
+    color-mix(in srgb, var(--bg-primary) 82%, transparent) 50%,
+    transparent 100%
+  );
+}
+@media (max-width: 767px) {
+  .notfound-scrim {
+    background: radial-gradient(
+      ellipse 90% 34% at 50% 50%,
+      var(--bg-primary) 0%,
+      color-mix(in srgb, var(--bg-primary) 85%, transparent) 55%,
+      transparent 100%
+    );
+  }
+}
+
 /* Segunda linha do título: roxo sólido, o mesmo dos pixels do fundo */
 .hero-title-accent {
   color: #9b5cf6;
