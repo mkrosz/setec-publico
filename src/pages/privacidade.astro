@@ -2,9 +2,15 @@
 import Layout from '@/layouts/Layout.astro';
 import Footer from '@/components/Footer.astro';
 import Logo from '@/components/Logo.astro';
-import { getEventInfo } from '@/lib/data';
+import { getCommission, getEventInfo } from '@/lib/data';
 
-const event = await getEventInfo();
+const [event, comissao] = await Promise.all([getEventInfo(), getCommission()]);
+
+// Canais oficiais: os professores cadastrados na comissão (com e-mail) são o
+// contato principal de alunos, professores e apoiadores. Vem do painel administrativo.
+const professores = comissao
+  .filter((m) => m.group === 'professor' && m.email)
+  .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 ---
 
 <Layout title={`Privacidade e Informações — ${event.siteName}`} event={event}>
@@ -158,27 +164,17 @@ const event = await getEventInfo();
         </p>
 
         <ul class="space-y-3 text-sm text-[var(--text-secondary)]">
-          <li class="flex flex-wrap items-center gap-x-2">
-            <span aria-hidden="true">📧</span>
-            <strong>E-mail institucional:</strong>
-            <a
-              href="mailto:antonio.munari@fatec.sp.gov.br"
-              class="break-all text-accent hover:underline [.light_&]:text-violet-700"
-            >
-              antonio.munari@fatec.sp.gov.br
-            </a>
-          </li>
-
-          <li class="flex flex-wrap items-center gap-x-2">
-            <span aria-hidden="true">📧</span>
-            <strong>E-mail institucional:</strong>
-            <a
-              href="mailto:cristiane.mercado@fatec.sp.gov.br"
-              class="break-all text-accent hover:underline [.light_&]:text-violet-700"
-            >
-              cristiane.mercado@fatec.sp.gov.br
-            </a>
-          </li>
+          {
+            professores.map((prof) => (
+              <li class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span aria-hidden="true">📧</span>
+                <strong>Prof. {prof.name}:</strong>
+                <a href={`mailto:${prof.email}`} class="break-all text-accent hover:underline [.light_&]:text-violet-700">
+                  {prof.email}
+                </a>
+              </li>
+            ))
+          }
 
           <li class="flex flex-wrap items-center gap-x-2">
             <span aria-hidden="true">📞</span>
