@@ -547,3 +547,74 @@ html.light .cta-grid {
 html.light .cta-halo {
   background: radial-gradient(circle, rgba(168, 85, 247, 0.16) 0%, transparent 65%);
 }
+
+/* Card de data: ao passar o mouse (ou focar), acende e fica pulsando um brilho roxo,
+   com um reflexo de luz que atravessa o card */
+.cta-date {
+  overflow: hidden;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+.cta-date::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(196, 181, 253, 0.16) 50%, transparent 65%);
+  transform: translateX(-110%);
+}
+a.cta-date:hover,
+a.cta-date:focus-visible {
+  border-color: rgba(168, 85, 247, 0.6);
+  background-color: rgba(168, 85, 247, 0.06);
+  animation: cta-glow 1.8s ease-in-out infinite;
+  outline: none;
+}
+a.cta-date:hover::after,
+a.cta-date:focus-visible::after {
+  transform: translateX(110%);
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes cta-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.25), 0 0 22px -6px rgba(168, 85, 247, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.5), 0 0 46px -4px rgba(168, 85, 247, 0.7);
+  }
+}
+.cta-date-arrow {
+  transition: translate 0.3s ease;
+}
+a.cta-date:hover .cta-date-arrow {
+  translate: 4px 0;
+}
+
+/* Card das redes: ondas de pixels saindo do mascote, entrando com um fade.
+   Somem antes de chegar no texto (máscara a partir do canto do mascote). */
+.social-shader {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  -webkit-mask-image: radial-gradient(circle at 88% 85%, #000 0%, #000 22%, transparent 68%);
+  mask-image: radial-gradient(circle at 88% 85%, #000 0%, #000 22%, transparent 68%);
+}
+.social-shader.is-live {
+  opacity: 0.8;
+}
+html.light .social-shader.is-live {
+  opacity: 0.7;
+}
+.social-shader canvas {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.cta-date:hover,
+  a.cta-date:focus-visible {
+    animation: none;
+    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.5), 0 0 30px -6px rgba(168, 85, 247, 0.55);
+  }
+  a.cta-date:hover::after {
+    transition: none;
+  }
+}

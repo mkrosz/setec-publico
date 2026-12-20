@@ -34,6 +34,9 @@ function parts(ms: number) {
   };
 }
 const initial = parts(phase === 'before' ? startMs - now : 0);
+// Card de data: com o evento ativo, o card inteiro leva para a programação
+const DateCard = event.eventoAtivo ? 'a' : 'div';
+
 const units = [
   { key: 'dias', label: 'Dias' },
   { key: 'horas', label: 'Horas' },
@@ -46,10 +49,13 @@ const units = [
   <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
     {/* Card principal: chamada e inscrição, no clima da Hero */}
     <div
+      data-pixel-trail
       class="cta-main relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-color)] p-6 xs:p-8 sm:p-10 md:col-span-2"
     >
       <div class="cta-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
       <div class="cta-halo pointer-events-none absolute" aria-hidden="true"></div>
+      {/* Rastro de pixels que segue o mouse/dedo e vai apagando (src/scripts/pixel-trail.ts) */}
+      <canvas data-trail-canvas class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
 
       <div class="relative">
         {
@@ -77,18 +83,20 @@ const units = [
         </p>
       </div>
 
+      {/* Botões lado a lado também no celular: rótulos curtos até sm, completos depois */}
       {
         (event.symplaUrl || (event.eventoAtivo && temMinicursos)) && (
-          <div class="relative mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
+          <div class="relative mt-8 flex flex-nowrap gap-2 xs:gap-3" data-cta-actions>
             {event.symplaUrl && (
               <a
                 href={event.symplaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="group inline-flex items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] px-6 py-3 text-sm font-semibold text-[var(--bg-primary)] transition-transform hover:-translate-y-0.5"
+                class="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--text-primary)] px-3 py-3 text-[13px] font-semibold xs:px-4 xs:text-sm text-[var(--bg-primary)] transition-transform hover:-translate-y-0.5 sm:flex-none sm:px-6"
               >
-                Inscreva-se no Sympla
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">
+                <span class="sm:hidden">Ingresso Sympla</span>
+                <span class="hidden sm:inline">Inscreva-se no Sympla</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="hidden h-4 w-4 shrink-0 sm:block transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true">
                   <path d="M7 17 17 7M17 7H9M17 7v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
                 <span class="sr-only">(abre em nova aba)</span>
@@ -97,10 +105,11 @@ const units = [
             {event.eventoAtivo && temMinicursos && (
               <a
                 href="/programacao?tipo=minicurso"
-                class="group inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-accent"
+                class="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-3 py-3 text-[13px] font-semibold xs:px-4 xs:text-sm text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-accent sm:flex-none sm:px-6"
               >
-                Ver minicursos
-                <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+                <span class="sm:hidden">Minicursos</span>
+                <span class="hidden sm:inline">Ver minicursos</span>
+                <span class="hidden transition-transform group-hover:translate-x-1 sm:inline" aria-hidden="true">→</span>
               </a>
             )}
           </div>
@@ -110,13 +119,15 @@ const units = [
 
     {/* Coluna direita: contagem/datas e redes (lado a lado no tablet, empilhadas no desktop) */}
     <div class="flex h-full flex-col gap-5 md:col-span-2 md:flex-row lg:col-span-1 lg:flex-col">
-      {/* Card de datas: contagem regressiva antes, "acontecendo agora" durante, a data depois */}
-      <div
+      {/* Card de datas: contagem regressiva antes, "acontecendo agora" durante, a data depois.
+          Brilha ao passar o mouse e, com o evento ativo, leva para a programação. */}
+      <DateCard
         data-countdown
         data-phase={phase}
         data-start={eventStart || undefined}
         data-end={eventEnd || undefined}
-        class="flex-1 rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6"
+        href={event.eventoAtivo ? '/programacao' : undefined}
+        class="cta-date relative flex flex-1 flex-col rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6"
       >
         <div data-phase-panel="before" hidden={phase !== 'before'}>
           <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-accent-soft">Faltam</p>
@@ -162,12 +173,26 @@ const units = [
           {event.dateRangeLabel && <h3 class="font-display text-xl font-semibold text-[var(--text-primary)]">{event.dateRangeLabel}</h3>}
           <p class="mt-2 text-sm text-[var(--text-secondary)]">{event.dateRangeDescription}</p>
         </div>
-      </div>
+
+        {event.eventoAtivo && (
+          <span class="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium text-accent-soft">
+            Ver programação
+            <span class="cta-date-arrow" aria-hidden="true">→</span>
+          </span>
+        )}
+      </DateCard>
 
       {/* Card do Instagram (oculto sem link configurado) */}
       {
         event.instagramUrl && (
-          <div class="group relative flex-1 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6 transition-colors hover:border-accent/50">
+          <a
+            href={event.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group relative block flex-1 overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6 transition-colors hover:border-accent/50 focus-visible:border-accent"
+          >
+            {/* Fundo: bolhas roxas que pulam e se fundem (src/scripts/social-shader.ts) */}
+            <div data-social-shader class="social-shader pointer-events-none absolute inset-0" aria-hidden="true"></div>
             <img
               src="/logo-mascote.png"
               alt=""
@@ -180,16 +205,11 @@ const units = [
               <span class="mb-4 block text-2xl font-medium leading-none text-accent-soft" aria-hidden="true">@</span>
               <h3 class="font-display text-xl font-semibold text-[var(--text-primary)]">Siga nas redes</h3>
               <p class="mt-2 text-sm text-[var(--text-secondary)]">Acompanhe todo o evento.</p>
-              <a
-                href={event.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="mt-3 inline-block text-sm font-medium text-accent-soft transition-transform hover:-translate-y-0.5"
-              >
+              <span class="mt-3 inline-block text-sm font-medium text-accent-soft transition-transform group-hover:-translate-y-0.5">
                 Acessar Instagram ↗<span class="sr-only"> (abre em nova aba)</span>
-              </a>
+              </span>
             </div>
-          </div>
+          </a>
         )
       }
     </div>
@@ -197,6 +217,27 @@ const units = [
 </section>
 
 <script>
+  import { attachPixelTrail } from '@/scripts/pixel-trail';
+
+  // Rastro de pixels no card de inscrição
+  const trailHost = document.querySelector<HTMLElement>('[data-pixel-trail]');
+  const trailCanvas = trailHost?.querySelector<HTMLCanvasElement>('[data-trail-canvas]');
+  if (trailHost && trailCanvas) attachPixelTrail(trailHost, trailCanvas);
+
+  // Shader do card das redes: só carrega quando o card chega perto da tela
+  const socialEl = document.querySelector<HTMLElement>('[data-social-shader]');
+  if (socialEl) {
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        import('@/scripts/social-shader').then(({ mountSocialShader }) => mountSocialShader(socialEl)).catch(() => {});
+      },
+      { rootMargin: '300px' },
+    );
+    io.observe(socialEl);
+  }
+
   // Contagem regressiva do card de datas: troca de painel quando o evento começa e termina
   const card = document.querySelector<HTMLElement>('[data-countdown]');
   const start = Date.parse(card?.dataset.start ?? '');

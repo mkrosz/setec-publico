@@ -65,6 +65,39 @@ const agenda = [...sessions, ...minicursos]
 const eventStart = agenda.map((a) => a.start).sort()[0] ?? '';
 const eventEnd = agenda.map((a) => a.end).sort().at(-1) ?? '';
 
+// ---------- Card de "sem próximas atividades": muda conforme o momento ----------
+// O card só aparece quando não há nada pela frente (com atividades futuras, os
+// cards acima já mostram as próximas). Então sobram três situações:
+// - 'em-breve': a programação ainda não foi publicada;
+// - 'agora': a última atividade ainda está acontecendo;
+// - 'encerrado': tudo já terminou (mostra o resumo da edição).
+type EstadoVazio = 'em-breve' | 'agora' | 'encerrado';
+const agoraMs = Date.now();
+const emAndamento = [...sessions, ...minicursos]
+  .map((item) => ({
+    item,
+    start: Date.parse(isoInSaoPaulo(item.date, item.timeStart)),
+    end: Date.parse(isoInSaoPaulo(item.date, item.timeEnd || item.timeStart)),
+  }))
+  .filter(({ start, end }) => start <= agoraMs && agoraMs < end)
+  .sort((a, b) => b.start - a.start)[0];
+
+let estadoVazio: EstadoVazio = agenda.length === 0 ? 'em-breve' : emAndamento ? 'agora' : 'encerrado';
+// Só no ambiente de desenvolvimento: ?estado=em-breve|agora|encerrado força um caso para conferir o visual
+const estadoForcado = import.meta.env.DEV ? Astro.url.searchParams.get('estado') : null;
+if (estadoForcado === 'em-breve' || estadoForcado === 'agora' || estadoForcado === 'encerrado') estadoVazio = estadoForcado;
+const forcarVazio = !!estadoForcado && estadoForcado === estadoVazio;
+
+// Resumo da edição (estado 'encerrado'): palestras, minicursos e palestrantes únicos
+const palestrantesUnicos = new Set(
+  [...sessions.flatMap((s) => s.speakers), ...minicursos.flatMap((m) => m.speakers)].map((sp) => sp.id || sp.name),
+);
+const resumo = [
+  { valor: sessions.length, rotulo: sessions.length === 1 ? 'Palestra' : 'Palestras' },
+  { valor: minicursos.length, rotulo: minicursos.length === 1 ? 'Minicurso' : 'Minicursos' },
+  { valor: palestrantesUnicos.size, rotulo: palestrantesUnicos.size === 1 ? 'Palestrante' : 'Palestrantes' },
+].filter((r) => r.valor > 0);
+
 const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.editionShort}` : 'Semana de Tecnologia — SETEC';
 ---
 
@@ -86,7 +119,7 @@ const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.e
               </h2>
             </div>
             {/* Sem atividades, o card vazio já traz o botão: evita dois seguidos */}
-            {destaques.length > 0 && (
+            {destaques.length > 0 && !forcarVazio && (
               <a
                 href="/programacao"
                 class="group inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-accent xs:w-auto"
@@ -98,7 +131,7 @@ const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.e
           </div>
 
           {
-            destaques.length > 0 ? (
+            destaques.length > 0 && !forcarVazio ? (
               <div
                 class="cards-grid cards-rail -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 xs:-mx-6 xs:px-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 2xl:gap-6 short:mx-0 short:grid short:grid-cols-2 short:overflow-visible short:px-0 sm:short:grid-cols-3"
                 data-reveal-stagger
@@ -115,7 +148,8 @@ const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.e
               </div>
             ) : (
               <div
-                class="relative flex flex-col items-start gap-6 overflow-hidden rounded-2xl border border-dashed border-[var(--border-color)] bg-[var(--card-bg)] p-6 xs:p-8 sm:flex-row sm:items-center sm:p-10"
+                data-empty-state={estadoVazio}
+                class="empty-state relative overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] p-6 xs:p-8 sm:p-10"
                 data-reveal
               >
                 <img
@@ -123,23 +157,122 @@ const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.e
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
-                  class="h-24 w-auto shrink-0 -rotate-6 drop-shadow-[0_12px_30px_rgba(168,85,247,0.35)] sm:h-28"
+                  class:list={[
+                    'pointer-events-none absolute -bottom-3 -right-3 h-28 w-auto -rotate-6 opacity-90 drop-shadow-[0_12px_30px_rgba(168,85,247,0.35)] sm:h-36 lg:h-40',
+                    estadoVazio === 'encerrado' && 'hidden sm:block',
+                  ]}
                 />
-                <div class="flex-1">
-                  <h3 class="font-display text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">
-                    Nenhuma atividade nos próximos horários
-                  </h3>
-                  <p class="mt-2 max-w-lg text-sm text-[var(--text-secondary)] sm:text-base">
-                    Confira a programação completa para ver tudo o que já aconteceu e o que ainda vem por aí.
-                  </p>
-                </div>
-                <a
-                  href="/programacao"
-                  class="group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] px-6 py-3 text-sm font-semibold text-[var(--bg-primary)] transition-transform hover:-translate-y-0.5 sm:w-auto"
-                >
-                  Ver programação completa
-                  <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-                </a>
+
+                {estadoVazio === 'em-breve' && (
+                  <div class="relative max-w-xl pr-20 sm:pr-32">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-accent-soft">Em breve</p>
+                    <h3 class="mt-3 font-display text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
+                      A programação está sendo montada
+                    </h3>
+                    <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                      As palestras e os minicursos da {event.siteName}
+                      {event.dateRangeLabel && <> ({event.dateRangeLabel})</>} aparecem aqui assim que forem confirmados.
+                    </p>
+                    {event.instagramUrl && (
+                      <a
+                        href={event.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--text-primary)] px-6 py-3 text-sm font-semibold text-[var(--bg-primary)] transition-transform hover:-translate-y-0.5"
+                      >
+                        Avisos no Instagram
+                        <span class="sr-only">(abre em nova aba)</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                {estadoVazio === 'agora' && (
+                  <div class="relative max-w-xl pr-20 sm:pr-32">
+                    <p class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-emerald-700 dark:text-emerald-300">
+                      <span class="relative flex h-2 w-2" aria-hidden="true">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70 motion-reduce:animate-none" />
+                        <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                      </span>
+                      Acontecendo agora
+                    </p>
+                    <h3 class="mt-3 font-display text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
+                      {emAndamento?.item.title ?? 'Última atividade do dia'}
+                    </h3>
+                    <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                      {emAndamento
+                        ? [
+                            emAndamento.item.speakers.map((sp) => sp.name).join(', '),
+                            emAndamento.item.timeEnd && `até ${emAndamento.item.timeEnd}`,
+                            emAndamento.item.location,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')
+                        : 'Em andamento.'}
+                    </p>
+                    <p class="mt-1 text-sm text-[var(--text-secondary)]">É a última atividade da programação.</p>
+                    <a
+                      href="/programacao"
+                      class="group mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--text-primary)] px-6 py-3 text-sm font-semibold text-[var(--bg-primary)] transition-transform hover:-translate-y-0.5"
+                    >
+                      Ver programação completa
+                    </a>
+                  </div>
+                )}
+
+                {estadoVazio === 'encerrado' && (
+                  <div class="relative flex flex-col gap-8 sm:pr-28 lg:flex-row lg:items-end lg:justify-between lg:pr-44">
+                    <div class="max-w-md">
+                      <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-accent-soft">Edição encerrada</p>
+                      <h3 class="mt-3 font-display text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
+                        A {event.siteName} terminou. Obrigado!
+                      </h3>
+                      <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                        Obrigado a quem palestrou, ensinou e participou. Reveja a programação e as fotos.
+                      </p>
+                      {/* Lado a lado também no celular: rótulos curtos nas telas estreitas */}
+                      <div class="mt-6 flex flex-nowrap items-center gap-x-4 sm:gap-x-6">
+                        <a
+                          href="/programacao"
+                          class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[var(--text-primary)] px-5 py-3 text-sm font-semibold text-[var(--bg-primary)] transition-transform hover:-translate-y-0.5 sm:px-6"
+                        >
+                          <span class="sm:hidden">Programação</span>
+                          <span class="hidden sm:inline">Ver programação</span>
+                        </a>
+                        {event.instagramUrl && (
+                          <a
+                            href={event.instagramUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 whitespace-nowrap py-1 text-sm font-semibold text-[var(--text-primary)] underline decoration-[var(--border-color)] decoration-1 underline-offset-[6px] transition-colors hover:decoration-accent"
+                          >
+                            <span class="xs:hidden">Fotos</span>
+                            <span class="hidden xs:inline">Fotos no Instagram</span>
+                            <span class="sr-only">(abre em nova aba)</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    {resumo.length > 0 && (
+                      <dl class="grid grid-cols-3 gap-3 border-t border-[var(--border-color)] pt-6 sm:gap-8 lg:border-0 lg:pt-0">
+                        {resumo.map((r) => (
+                          <div>
+                            <dd
+                              data-count-to={r.valor}
+                              class="font-display text-4xl font-bold tabular-nums leading-none text-[var(--text-primary)] sm:text-5xl"
+                            >
+                              {r.valor}
+                            </dd>
+                            <dt class="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--text-secondary)] sm:text-[11px] sm:tracking-[0.2em]">
+                              {r.rotulo}
+                            </dt>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </div>
+                )}
               </div>
             )
           }
@@ -157,4 +290,30 @@ const pageTitle = event.editionShort ? `Semana de Tecnologia — SETEC ${event.e
 
 <script>
   import '@/scripts/reveal';
+
+  // Resumo da edição encerrada: os números sobem de 0 até o valor quando aparecem na tela
+  const counters = document.querySelectorAll<HTMLElement>('[data-count-to]');
+  if (counters.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          io.unobserve(entry.target);
+          const el = entry.target as HTMLElement;
+          const target = Number(el.dataset.countTo) || 0;
+          const t0 = performance.now();
+          const dur = 1400;
+          const step = (now: number) => {
+            const p = Math.min(1, (now - t0) / dur);
+            el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(step);
+          };
+          el.textContent = '0';
+          requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    counters.forEach((el) => io.observe(el));
+  }
 </script>
