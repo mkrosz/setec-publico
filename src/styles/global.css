@@ -397,6 +397,12 @@ html:has([data-hero]) .bottom-nav:not(.is-docked) {
   }
 }
 
+/* Com um modal aberto (palestra/minicurso) o botão do menu some: o modal tem o
+   próprio botão de fechar no mesmo canto */
+body.modal-open [data-mobile-menu] {
+  display: none;
+}
+
 /* ---------- Menu hambúrguer do celular (src/components/BottomNav.astro) ---------- */
 
 /* Três traços que viram um X quando o menu abre */
@@ -653,6 +659,26 @@ html.light .social-shader.is-live {
    Grade de 2 por linha (padrão) com cards mais compactos, ou 1 por linha pelo
    botão ao lado de Filtros. A partir de sm a grade segue as colunas normais. */
 @media (max-width: 639.98px) {
+  /* Tag de horário sempre na direita, na mesma linha: a categoria encolhe */
+  .prog-main .card-badges {
+    flex-wrap: nowrap;
+  }
+  .prog-main .card-badges > div {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .prog-main .card-badges > span:last-child {
+    flex-shrink: 0;
+  }
+  /* Na grade de 2, o selo do minicurso mostra só o ícone */
+  .prog-main[data-grid='2'] .card-kind-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
   .prog-main[data-grid='1'] .prog-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;

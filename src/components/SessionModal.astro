@@ -53,52 +53,58 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
       id="session-modal-panel"
       class="modal-scroll relative max-h-[calc(100dvh-7rem)] w-full overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border-color)] bg-[#111113] [.light_&]:bg-white shadow-2xl xl:max-h-[90dvh] short:max-h-[calc(100dvh-5rem)]"
     >
+    {/* Fechar: fica preso no canto do painel mesmo rolando o conteúdo */}
+    <div class="pointer-events-none sticky top-0 z-20 flex h-0 justify-end">
     <button
       type="button"
       id="session-modal-close"
       aria-label="Fechar"
-      class="absolute right-3 top-3 z-20 flex h-10 w-10 xs:right-5 xs:top-5 xs:h-9 xs:w-9 items-center justify-center rounded-full border border-[var(--border-color)] bg-white/10 text-[var(--text-secondary)] backdrop-blur-sm transition-colors hover:bg-white/20 [.light_&]:bg-black/5 [.light_&]:hover:bg-black/10"
+      class="pointer-events-auto mr-3 mt-3 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-color)] bg-[#111113]/85 text-[var(--text-primary)] shadow-lg backdrop-blur-sm transition-colors hover:bg-white/20 xs:mr-4 xs:mt-4 sm:mr-5 sm:mt-5 [.light_&]:bg-white/90 [.light_&]:hover:bg-black/10"
     >
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true">
         <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
       </svg>
     </button>
+    </div>
 
     <!-- ROW 1: foto + título/nome/cargo/tags -->
-    <div class="grid grid-cols-1 gap-6 p-5 pb-0 xs:p-6 xs:pb-0 sm:grid-cols-[200px_1fr] sm:gap-8 sm:p-8 sm:pb-0 md:grid-cols-[220px_1fr] short:grid-cols-[160px_1fr] short:gap-6">
+    {/* Celular: foto pequena ao lado do título; a partir de sm, a foto grande de antes */}
+    <div class="grid grid-cols-[84px_1fr] items-start gap-4 p-4 pb-0 xs:grid-cols-[96px_1fr] xs:p-5 xs:pb-0 sm:grid-cols-[200px_1fr] sm:gap-8 sm:p-8 sm:pb-0 md:grid-cols-[220px_1fr] short:grid-cols-[160px_1fr] short:gap-6">
       <div id="modal-photo-container" class="relative aspect-square w-full max-w-[220px] overflow-hidden rounded-xl border border-[var(--border-color)]">
         <!-- Fotos serão inseridas aqui dinamicamente -->
       </div>
 
       <div>
-        <h2 id="modal-title" class="break-words pr-10 font-display text-xl font-bold uppercase leading-tight text-[var(--text-primary)] xs:text-2xl sm:text-3xl"></h2>
+        <h2 id="modal-title" class="break-words pr-9 font-display text-base font-bold uppercase leading-tight text-[var(--text-primary)] xs:text-lg sm:pr-10 sm:text-3xl"></h2>
 
-        <p id="modal-speaker-name" class="mt-4 text-lg font-semibold text-[var(--text-primary)]"></p>
-        <p id="modal-speaker-role" class="text-sm text-[var(--text-secondary)]"></p>
+        <p id="modal-speaker-name" class="mt-2 text-sm font-semibold text-[var(--text-primary)] sm:mt-4 sm:text-lg"></p>
+        <p id="modal-speaker-role" class="text-xs text-[var(--text-secondary)] sm:text-sm"></p>
 
-        <!-- Tags -->
-        <div class="mt-4 flex flex-wrap items-center gap-2" id="modal-tags"></div>
+        <!-- Tags (no celular ficam na linha das informações, mais abaixo) -->
+        <div class="mt-4 hidden flex-wrap items-center gap-2 sm:flex" id="modal-tags"></div>
       </div>
     </div>
 
     <!-- ROW 2: metadados -->
-    <div class="mx-5 flex flex-wrap items-center gap-x-3 gap-y-2 py-5 text-sm text-[var(--text-secondary)] xs:mx-6 sm:mx-8">
-      <span class="flex items-center gap-2">
+    {/* Celular: categoria, data, hora e local juntos, em linhas corridas e letra menor */}
+    <div class="mx-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 py-4 text-xs text-[var(--text-secondary)] xs:mx-5 sm:mx-8 sm:gap-y-2 sm:py-5 sm:text-sm">
+      <span id="modal-tag-mobile" class="rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-primary)] sm:hidden"></span>
+      <span class="flex items-center gap-1.5 sm:gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-accent-soft" aria-hidden="true">
           <path d="M7 3v3M17 3v3M4 8.5h16M5 5.5h14A1.5 1.5 0 0 1 20.5 7v12A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
         <span id="modal-date"></span>
       </span>
-      <span class="text-[var(--text-secondary)] opacity-50" aria-hidden="true">•</span>
-      <span class="flex items-center gap-2">
+      <span class="hidden text-[var(--text-secondary)] opacity-50 sm:inline" aria-hidden="true">•</span>
+      <span class="flex items-center gap-1.5 sm:gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-accent-soft" aria-hidden="true">
           <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.6"></circle>
           <path d="M12 8v4l2.5 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
         <span id="modal-time"></span>
       </span>
-      <span class="text-[var(--text-secondary)] opacity-50" aria-hidden="true">•</span>
-      <span class="flex items-center gap-2">
+      <span class="hidden text-[var(--text-secondary)] opacity-50 sm:inline" aria-hidden="true">•</span>
+      <span class="flex items-center gap-1.5 sm:gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-accent-soft" aria-hidden="true">
           <path d="M12 21s7-6.1 7-11.5a7 7 0 1 0-14 0C5 14.9 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
           <circle cx="12" cy="9.5" r="2.2" stroke="currentColor" stroke-width="1.6"></circle>
@@ -108,7 +114,7 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     </div>
 
     <!-- ROW 3: Sobre a palestra / Sobre o Palestrante -->
-    <div class="grid grid-cols-1 gap-8 border-t border-[var(--border-color)] p-5 xs:p-6 sm:p-8 md:grid-cols-2">
+    <div class="grid grid-cols-1 gap-7 border-t border-[var(--border-color)] p-4 xs:p-5 sm:gap-8 sm:p-8 md:grid-cols-2">
       <div>
         <h3 class="mb-3 flex items-center gap-2 font-display text-base font-semibold text-accent-soft">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true">
@@ -118,6 +124,8 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
           Sobre a palestra
         </h3>
         <p id="modal-description" class="text-sm leading-relaxed text-[var(--text-secondary)]"></p>
+        {/* Links que não deu para ligar a um palestrante específico */}
+        <div id="modal-session-links" class="link-chips link-chips-inline mt-4 flex flex-wrap gap-2 empty:hidden sm:hidden"></div>
       </div>
 
       <div>
@@ -132,10 +140,12 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
       </div>
     </div>
   </div>
-  <!-- Links: ao lado do modal no desktop, abaixo dele em telas menores -->
+  <!-- Computador/tablet (sm+): todos os links em blocos fora do painel, ao lado dele
+       no desktop largo e abaixo em telas menores. No celular ficam dentro do modal,
+       na aba de cada palestrante. -->
   <div
     id="modal-links"
-    class="link-chips mt-3 flex flex-wrap justify-center gap-2 xl:absolute xl:left-full xl:top-6 xl:ml-3 xl:mt-0 xl:flex-col xl:items-start xl:justify-start"
+    class="link-chips mt-3 hidden flex-wrap justify-center gap-2 sm:flex xl:absolute xl:left-full xl:top-6 xl:ml-3 xl:mt-0 xl:flex-col xl:items-start xl:justify-start"
   ></div>
 </div>
 </div>
@@ -172,12 +182,13 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
   const modal = document.getElementById('session-modal') as HTMLDivElement | null;
   const closeBtn = document.getElementById('session-modal-close');
   const panel = document.getElementById('session-modal-panel');
-  const linksBox = document.getElementById('modal-links');
+  const linksBox = document.getElementById('modal-session-links');
+  const desktopLinks = document.getElementById('modal-links');
   const editionTag = modal?.dataset.editionTag || 'SETEC';
   let modalInterval: ReturnType<typeof setInterval> | null = null;
 
   const a11y = createModalA11y({
-    scopes: () => [panel, linksBox],
+    scopes: () => [panel, desktopLinks],
     initialFocus: () => closeBtn,
     onEscape: () => closeModal(),
   });
@@ -197,8 +208,48 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     return `${parts[0]?.[0] ?? '?'}${parts[1]?.[0] ?? ''}`.toUpperCase();
   }
 
+  // ---------- Links por palestrante ----------
+  // No painel os links são da palestra, sem dizer de quem é cada um. Aqui cada
+  // link vai para o palestrante cujo nome aparece no endereço (ex.: linkedin.com/in/
+  // gabrielhramalho -> Gabriel Ramalho). Com um só palestrante, todos são dele;
+  // o que não der para ligar a ninguém fica em "Sobre a palestra".
+  const norm = (t: string) =>
+    t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  function splitLinks(speakers: SpeakerData[], links: LinkChipData[] = []) {
+    const bySpeaker: LinkChipData[][] = speakers.map(() => []);
+    const loose: LinkChipData[] = [];
+    if (speakers.length === 1) return { bySpeaker: [links.slice()], loose };
+    const tokens = speakers.map((sp) =>
+      sp.name.split(/\s+/).map(norm).filter((t) => t.length >= 3),
+    );
+    for (const link of links) {
+      let where = '';
+      try {
+        const u = new URL(link.url);
+        where = norm(link.type === 'site' ? u.hostname : u.pathname);
+      } catch {
+        where = norm(link.url);
+      }
+      const scores = tokens.map((list) => list.filter((t) => where.includes(t)).length);
+      const best = Math.max(0, ...scores);
+      const winners = scores.filter((v) => v === best).length;
+      if (best > 0 && winners === 1) bySpeaker[scores.indexOf(best)].push(link);
+      else loose.push(link);
+    }
+    return { bySpeaker, loose };
+  }
+
+  function speakerLinksEl(links: LinkChipData[]): HTMLDivElement | null {
+    if (!links.length) return null;
+    const box = document.createElement('div');
+    box.className = 'link-chips link-chips-inline mt-4 flex flex-wrap gap-2 sm:hidden';
+    renderLinkChips(box, links);
+    return box;
+  }
+
   // Um bloco por palestrante: foto, nome, cargo e bio (tudo via textContent)
-  function renderBios(speakers: SpeakerData[]) {
+  function renderBios(speakers: SpeakerData[], linksBySpeaker: LinkChipData[][] = []) {
     const container = document.getElementById('modal-bio');
     if (!container) return;
     container.innerHTML = '';
@@ -219,7 +270,8 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     if (speakers.length > 1) {
       panel.setAttribute('role', 'tabpanel');
       const tabs = document.createElement('div');
-      tabs.className = 'mb-4 flex flex-wrap gap-2';
+      // Lado a lado; no celular só a aba ativa mostra o nome (CSS: .bio-tab-label)
+      tabs.className = 'mb-4 flex flex-nowrap items-center gap-2 sm:flex-wrap';
       tabs.setAttribute('role', 'tablist');
       tabs.setAttribute('aria-label', 'Palestrantes');
 
@@ -229,11 +281,13 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
         btn.id = `modal-bio-tab-${i}`;
         btn.setAttribute('role', 'tab');
         btn.setAttribute('aria-controls', panel.id);
+        btn.setAttribute('aria-label', sp.name);
+        btn.title = sp.name;
         btn.className =
           'bio-tab flex h-9 items-center gap-2 rounded-full border py-1 pl-1 pr-3.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent';
         btn.append(avatarEl(sp, 'h-7 w-7 text-[10px]'));
         const label = document.createElement('span');
-        label.className = 'whitespace-nowrap';
+        label.className = 'bio-tab-label whitespace-nowrap';
         label.textContent = sp.name.split(/\s+/).slice(0, 2).join(' ');
         btn.append(label);
         btn.addEventListener('click', () => select(i));
@@ -256,14 +310,14 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
           btn.classList.toggle('bio-tab-active', active);
         });
         panel.setAttribute('aria-labelledby', buttons[index].id);
-        fillBioPanel(panel, speakers[index], true);
+        fillBioPanel(panel, speakers[index], true, linksBySpeaker[index]);
       };
 
       container.append(tabs, panel);
       select(0);
     } else {
       container.append(panel);
-      fillBioPanel(panel, speakers[0], false);
+      fillBioPanel(panel, speakers[0], false, linksBySpeaker[0]);
     }
   }
 
@@ -284,7 +338,7 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     return avatar;
   }
 
-  function fillBioPanel(panel: HTMLElement, sp: SpeakerData, withHeader: boolean) {
+  function fillBioPanel(panel: HTMLElement, sp: SpeakerData, withHeader: boolean, links: LinkChipData[] = []) {
     panel.innerHTML = '';
 
     if (withHeader) {
@@ -312,6 +366,10 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     bio.textContent = sp.bio || 'Sem informações biográficas.';
     panel.append(bio);
 
+    // Links deste palestrante, logo abaixo da bio dele
+    const linksEl = speakerLinksEl(links);
+    if (linksEl) panel.append(linksEl);
+
     // Corta em 6 linhas com "Ler mais" só se o texto tiver mais de 9 linhas; se o que
     // ficaria escondido for até 3 linhas, mostra tudo direto (mede com o modal visível)
     requestAnimationFrame(() => {
@@ -328,7 +386,7 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
         more.textContent = expanded ? 'Ler menos' : 'Ler mais';
         more.setAttribute('aria-expanded', String(expanded));
       });
-      panel.append(more);
+      bio.after(more);
     });
   }
 
@@ -343,7 +401,8 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     const primary = session.speakers && session.speakers.length > 0 ? session.speakers[0] : null;
     const hasMultiple = session.speakers && session.speakers.length > 1;
 
-    // Tags
+    // Tags (no celular, só a categoria, na linha de data/hora/local)
+    document.getElementById('modal-tag-mobile')!.textContent = `#${session.category || 'PALESTRA'}`;
     document.getElementById('modal-tags')!.replaceChildren(
       tagEl(`#${session.category || 'PALESTRA'}`, 'font-semibold text-[var(--text-primary)]'),
       tagEl(editionTag, 'font-medium text-[var(--text-secondary)]'),
@@ -352,8 +411,10 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     // Título da Palestra
     document.getElementById('modal-title')!.textContent = session.title || '';
 
-    // Links (redes sociais / sites)
-    renderLinkChips(linksBox, session.links);
+    // Links (redes sociais / sites): cada um com o seu palestrante
+    const { bySpeaker, loose } = splitLinks(session.speakers, session.links);
+    renderLinkChips(linksBox, loose);
+    renderLinkChips(desktopLinks, session.links);
 
     // Nome do(s) Palestrante(s)
     document.getElementById('modal-speaker-name')!.textContent =
@@ -419,7 +480,7 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
     document.getElementById('modal-description')!.textContent = session.description || 'Sem descrição.';
     document.getElementById('modal-about-label')!.textContent = hasMultiple ? 'os palestrantes' : 'o palestrante';
 
-    renderBios(session.speakers);
+    renderBios(session.speakers, bySpeaker);
   }
 
   function openModal(sessionId: string) {
@@ -470,6 +531,29 @@ const modalJson = JSON.stringify(modalData).replace(/</g, '\\u003c');
   }
   #modal-bio :global(.bio-tab:hover) {
     color: var(--text-primary);
+  }
+  #modal-bio :global(.bio-tab) {
+    transition:
+      padding 0.25s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+  /* Celular: a aba ativa fica expandida (foto + nome); as outras, só a foto */
+  @media (max-width: 639.98px) {
+    #modal-bio :global(.bio-tab:not(.bio-tab-active)) {
+      padding-right: 0.25rem;
+    }
+    #modal-bio :global(.bio-tab:not(.bio-tab-active) .bio-tab-label) {
+      display: none;
+    }
+    #modal-bio :global(.bio-tab-active) {
+      min-width: 0;
+    }
+    #modal-bio :global(.bio-tab-active .bio-tab-label) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
   #modal-bio :global(.bio-tab-active) {
     border-color: color-mix(in oklab, var(--color-accent) 70%, transparent);
