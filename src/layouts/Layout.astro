@@ -53,7 +53,7 @@ const { title, description = defaultDescription } = Astro.props;
       rel="stylesheet"
     />
   </head>
-  <body class="relative min-h-dvh pb-[calc(6rem+env(safe-area-inset-bottom))] selection:bg-accent">
+  <body class="relative min-h-dvh pb-[calc(1.5rem+env(safe-area-inset-bottom))] selection:bg-accent md:pb-[calc(6rem+env(safe-area-inset-bottom))]">
     <slot />
 
     <BottomNav event={event} />

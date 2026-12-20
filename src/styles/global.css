@@ -272,7 +272,7 @@ body.modal-open {
   }
 }
 
-/* ---------- Hero de partículas (src/components/Hero.astro + src/scripts/hero) ---------- */
+/* ---------- Hero com shader (src/components/Hero.astro + src/scripts/hero) ---------- */
 
 /* Até o GSAP assumir, o texto fica escondido. Se o script não rodar,
    a animação de segurança mostra tudo depois de 3,5 s. */
@@ -286,63 +286,42 @@ body.modal-open {
   }
 }
 
-.hero {
-  --hero-grid-line: rgba(255, 255, 255, 0.045);
-  --hero-halo: rgba(168, 85, 247, 0.32);
+/* Fundo de pixels (src/scripts/hero/shader.ts): entra com um fade quando o
+   WebGL sobe. Sem ele, fica só a cor de fundo da Hero. */
+.hero-shader-canvas {
+  opacity: 0;
+  transition: opacity 1s ease;
 }
-html.light .hero {
-  --hero-grid-line: rgba(15, 23, 42, 0.06);
-  --hero-halo: rgba(168, 85, 247, 0.18);
+.hero-shader.is-live .hero-shader-canvas {
+  opacity: 1;
 }
-
-/* Grade fina que some nas bordas */
-.hero-grid {
-  background-image:
-    linear-gradient(var(--hero-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: center;
-  mask-image: radial-gradient(ellipse 80% 70% at 60% 45%, #000 20%, transparent 75%);
+.hero-shader-canvas canvas {
+  display: block;
+  image-rendering: pixelated;
 }
 
-/* Brilho atrás do mascote: em cima no celular, à direita no desktop */
-.hero-halo {
-  left: 50%;
-  top: 26%;
-  width: min(120vw, 44rem);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 9999px;
-  background: radial-gradient(circle, var(--hero-halo) 0%, transparent 62%);
-  filter: blur(20px);
+/* Véu para o texto: uma elipse da cor do fundo atrás do texto centralizado,
+   mais um degradê no topo (atrás do menu / da linha de cima) */
+.hero-scrim {
+  background:
+    linear-gradient(180deg, var(--bg-primary) 0%, transparent 14%),
+    radial-gradient(ellipse 80% 34% at 50% 50%, var(--bg-primary) 0%, color-mix(in srgb, var(--bg-primary) 85%, transparent) 55%, transparent 100%);
 }
-@media (min-aspect-ratio: 21/20) {
-  .hero-halo {
-    left: 71%;
-    top: 50%;
-    width: min(60vw, 52rem);
+/* No desktop o texto fica no meio: o véu é uma elipse escura atrás dele */
+@media (min-width: 1024px) {
+  .hero-scrim {
+    background:
+      linear-gradient(180deg, var(--bg-primary) 0%, transparent 12%),
+      radial-gradient(ellipse 46% 42% at 50% 50%, var(--bg-primary) 0%, color-mix(in srgb, var(--bg-primary) 80%, transparent) 55%, transparent 100%);
   }
 }
 
-.hero-scene {
-  opacity: 0;
-  visibility: hidden;
-}
-.hero-scene canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Segunda linha do título em degradê */
+/* Segunda linha do título: roxo sólido, o mesmo dos pixels do fundo */
 .hero-title-accent {
-  background: linear-gradient(90deg, #f5f3ff 0%, #c4b5fd 45%, #e879f9 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #9b5cf6;
 }
 html.light .hero-title-accent {
-  background-image: linear-gradient(90deg, #0f172a 0%, #6d28d9 50%, #c026d3 100%);
+  color: #7c3aed;
 }
 
 .hero-line-inner {
@@ -350,38 +329,89 @@ html.light .hero-title-accent {
   will-change: transform;
 }
 
-/* Linha de baixo: a borda se desenha da esquerda para a direita (--line 0 → 1) */
-[data-hero-foot] {
-  --line: 1;
-  border-top-color: transparent;
-  background: linear-gradient(var(--border-color), var(--border-color)) top left / calc(var(--line) * 100%) 1px no-repeat;
-}
+/* ---------- Barra de navegação flutuante (src/components/BottomNav.astro) ---------- */
 
-.hero-scroll-line {
-  position: relative;
-  display: block;
-  width: 2.5rem;
-  height: 1px;
-  overflow: hidden;
-  background: var(--border-color);
-}
-.hero-scroll-line::after {
-  content: '';
+/* Em páginas com Hero, a barra começa no topo da página e rola junto com ela.
+   Assim que a própria barra sai da tela, o script adiciona .is-docked e ela
+   volta para baixo, fixa, entrando com um pulo rápido. */
+html:has([data-hero]) .bottom-nav:not(.is-docked) {
   position: absolute;
-  inset: 0;
-  background: var(--color-accent);
-  transform: translateX(-100%);
-  animation: hero-scroll-line 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  top: calc(1rem + env(safe-area-inset-top));
+  bottom: auto;
+  /* No topo, sobre a Hero, a barra é transparente: sem fundo, borda nem sombra */
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-@keyframes hero-scroll-line {
-  0% { transform: translateX(-100%); }
-  50% { transform: translateX(0); }
-  100% { transform: translateX(100%); }
+.bottom-nav.is-docked {
+  animation: nav-dock 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes nav-dock {
+  from {
+    opacity: 0;
+    transform: translateY(140%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-scroll-line::after {
+  .bottom-nav.is-docked {
     animation: none;
-    transform: none;
+  }
+}
+
+/* ---------- Menu hambúrguer do celular (src/components/BottomNav.astro) ---------- */
+
+/* Três traços que viram um X quando o menu abre */
+.menu-toggle-lines {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 12px;
+}
+.menu-toggle-lines span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.75px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.3s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.2s ease;
+}
+.menu-toggle-lines span:nth-child(1) { top: 0; }
+.menu-toggle-lines span:nth-child(2) { top: 5px; }
+.menu-toggle-lines span:nth-child(3) { top: 10px; }
+.mobile-menu.is-open .menu-toggle-lines span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.mobile-menu.is-open .menu-toggle-lines span:nth-child(2) { opacity: 0; }
+.mobile-menu.is-open .menu-toggle-lines span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+
+/* Painel sai do botão: escala a partir do canto superior direito */
+.menu-backdrop,
+.menu-panel {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.25s;
+}
+.menu-panel {
+  transform: translateY(-6px) scale(0.96);
+  transform-origin: top right;
+}
+.mobile-menu.is-open .menu-backdrop,
+.mobile-menu.is-open .menu-panel {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-backdrop,
+  .menu-panel,
+  .menu-toggle-lines span {
+    transition: none;
   }
 }
 

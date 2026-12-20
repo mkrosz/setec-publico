@@ -1,14 +1,13 @@
 /**
- * Orquestra a Hero: entrada animada (GSAP), partículas que formam o mascote
- * (Three.js), reação ao mouse e à rolagem (ScrollTrigger).
+ * Orquestra a Hero: entrada animada (GSAP) e fundo de pixels em shader
+ * (Paper Shaders) que deriva devagar e reage ao mouse e ao dedo.
  *
- * - prefers-reduced-motion: o mascote aparece montado e parado, sem animações.
- * - Sem WebGL: fica só o texto sobre o fundo em CSS.
- * - Toque (sem mouse): os pontos reagem ao dedo enquanto ele desliza.
+ * - prefers-reduced-motion: o fundo aparece parado e não reage.
+ * - Sem WebGL: fica só a cor de fundo da Hero.
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import type { HeroParticles } from './particles';
+import type { HeroShader } from './shader';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -52,7 +51,8 @@ function initHero(hero: HTMLElement) {
   const lite = coarse || window.innerWidth < 768;
   const hasGL = webglAvailable();
 
-  const sceneEl = hero.querySelector<HTMLElement>('[data-hero-scene]');
+  const shaderEl = hero.querySelector<HTMLElement>('[data-hero-shader]');
+  const canvasEl = hero.querySelector<HTMLElement>('[data-shader-canvas]');
   const contentEl = hero.querySelector<HTMLElement>('[data-hero-content]');
   const badgeText = hero.querySelector<HTMLElement>('[data-hero-badge-text]');
   const all = (sel: string) => Array.from(hero.querySelectorAll<HTMLElement>(sel));
@@ -62,8 +62,9 @@ function initHero(hero: HTMLElement) {
   if (!reduced) {
     intro
       .fromTo(all('[data-hero-meta] .hero-reveal'), { y: -12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.1 }, 0)
-      .fromTo(all('[data-hero-badge]'), { x: -16, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 1 }, 0.15)
-      .add(badgeText ? scramble(badgeText) : gsap.timeline(), 0.15)
+      .fromTo(all('[data-hero-kicker]'), { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1 }, 0.1)
+      // A edição ("SETEC XXXIII") se "decodifica" letra a letra
+      .add(badgeText ? scramble(badgeText) : gsap.timeline(), 0.1)
       // Linhas do título sobem de trás de uma máscara
       .fromTo(
         all('.hero-line-inner'),
@@ -72,70 +73,49 @@ function initHero(hero: HTMLElement) {
         0.25,
       )
       .fromTo(all('[data-hero-copy]'), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.2 }, 0.75)
-      .fromTo(all('[data-hero-actions] .hero-reveal'), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.1 }, 0.9)
-      .fromTo(all('[data-hero-foot] .hero-reveal'), { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.1 }, 1.1)
-      .fromTo(all('[data-hero-foot]'), { '--line': 0 }, { '--line': 1, duration: 1.6, ease: 'expo.inOut' }, 0.9);
+      .fromTo(all('[data-hero-actions] .hero-reveal'), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.1 }, 0.9);
   }
   // O estado inicial já foi aplicado pelo GSAP: libera o CSS que escondia o texto
   root.classList.remove('hero-pending');
   intro.play();
 
-  // ---------- Partículas (carregadas sob demanda) ----------
-  let particles: HeroParticles | null = null;
-  let visible = true;
-  const syncActive = () => particles?.setActive(visible && !document.hidden);
-
-  // As partículas entram logo depois do título, para a amostragem das imagens
-  // não disputar quadros com a animação do texto
-  const loadParticles = () => {
-    if (!hasGL || !sceneEl) return;
-    import('./particles')
-      .then(({ createHeroParticles }) => {
-        const created = createHeroParticles(sceneEl, { lite, still: reduced });
-        particles = created;
+  // ---------- Shader de fundo (carregado sob demanda) ----------
+  let shader: HeroShader | null = null;
+  if (hasGL && shaderEl && canvasEl) {
+    import('./shader')
+      .then(({ createHeroShader }) => {
+        const created = createHeroShader(canvasEl, { lite, still: reduced });
+        shader = created;
         const applyTheme = () => created.setTheme(root.classList.contains('light') ? 'light' : 'dark');
         applyTheme();
         new MutationObserver(applyTheme).observe(root, { attributes: true, attributeFilter: ['class'] });
         return created.ready;
       })
-      .then(() => {
-        if (!particles) return;
-        gsap.to(sceneEl, { autoAlpha: 1, duration: reduced ? 0 : 0.6 });
-        if (reduced) return;
-        particles.playIntro(3.2);
-        syncActive();
-      })
-      .catch(() => sceneEl.remove());
-  };
-  window.setTimeout(loadParticles, reduced ? 0 : 600);
+      .then(() => shaderEl.classList.add('is-live'))
+      .catch(() => shaderEl.classList.remove('is-live'));
+  }
 
   if (reduced) return;
 
-  // ---------- Pausa fora da tela ----------
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    syncActive();
-  }).observe(hero);
-  document.addEventListener('visibilitychange', syncActive);
-
   // ---------- Mouse / dedo ----------
-  const onMove = (e: PointerEvent) => {
+  // O tecido só se mexe quando o ponteiro se move. No toque, o dedo deslizando
+  // conta também durante a rolagem (touchmove).
+  const point = (clientX: number, clientY: number) => {
     const r = hero.getBoundingClientRect();
-    const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
-    const ny = -(((e.clientY - r.top) / r.height) * 2 - 1);
-    particles?.setPointer(nx, ny, true);
+    shader?.setPointer((clientX - r.left) / r.width, (clientY - r.top) / r.height);
   };
-  const onLeave = () => particles?.setPointer(0, 0, false);
-  hero.addEventListener('pointermove', onMove, { passive: true });
-  hero.addEventListener('pointerleave', onLeave);
-  hero.addEventListener('pointerup', (e) => {
-    if (e.pointerType !== 'mouse') onLeave();
-  });
-  hero.addEventListener('pointercancel', onLeave);
+  hero.addEventListener('pointermove', (e) => point(e.clientX, e.clientY), { passive: true });
+  hero.addEventListener(
+    'touchmove',
+    (e) => {
+      const t = e.touches[0];
+      if (t) point(t.clientX, t.clientY);
+    },
+    { passive: true },
+  );
 
   // ---------- Rolagem ----------
   const range = { trigger: hero, start: 'top top', end: 'bottom top' };
-  ScrollTrigger.create({ ...range, onUpdate: (self) => particles?.setScroll(self.progress) });
   if (contentEl) {
     gsap.to(contentEl, { y: -80, autoAlpha: 0, ease: 'none', scrollTrigger: { ...range, end: '70% top', scrub: 0.5 } });
   }
