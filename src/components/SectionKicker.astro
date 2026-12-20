@@ -15,6 +15,8 @@ const { center = false, class: className = '' } = Astro.props;
 <p
   class:list={[
     'inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.3em] text-accent-soft xs:text-xs',
+    // Centralizado: se o texto quebrar a linha (celular estreito), as linhas ficam no meio
+    center && 'text-center',
     className,
   ]}
 >

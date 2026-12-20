@@ -417,16 +417,9 @@ html:has([data-hero]) .bottom-nav:not(.is-docked) {
 
 /* ---------- Apoiadores (src/components/PartnersMarquee.astro) ---------- */
 
-/* Mesmo clima da Hero: fundo escuro arroxeado com um brilho no alto */
+/* Mesmo fundo da página, sem brilho nem divisória: a faixa emenda na seção seguinte */
 .partners {
-  background:
-    radial-gradient(55% 90% at 50% 0%, rgba(124, 58, 237, 0.16), transparent 70%),
-    var(--color-base-900);
-}
-html.light .partners {
-  background:
-    radial-gradient(55% 90% at 50% 0%, rgba(168, 85, 247, 0.1), transparent 70%),
-    #f7f5fc;
+  background: var(--bg-primary);
 }
 
 /* Logos entram e saem esmaecendo, nos dois temas */
