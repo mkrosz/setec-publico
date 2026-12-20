@@ -82,8 +82,9 @@ const eventDaysList = programacao
 ---
 
 <Layout title={`Programação — ${event.siteName}`} event={event}>
-  <header class="mx-auto max-w-6xl px-4 pt-10 xs:px-6 2xl:max-w-7xl">
-    <div class="mb-10 flex items-center justify-between gap-4">
+  {/* Cabeçalho enxuto para a primeira palestra já aparecer ao entrar na página */}
+  <header class="mx-auto max-w-6xl px-4 pt-6 xs:px-6 sm:pt-8 2xl:max-w-7xl">
+    <div class="mb-5 flex items-center justify-between gap-4 sm:mb-6">
       <a
         href="/"
         class="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
@@ -101,23 +102,15 @@ const eventDaysList = programacao
       <Logo class="hidden md:flex" event={event} />
     </div>
 
-    <span
-      class="mb-6 inline-flex max-w-full items-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] px-4 py-1.5 text-[11px] xs:text-xs font-medium uppercase tracking-widest text-[var(--text-secondary)]"
-    >
-      {[event.editionLabel, event.institution].filter(Boolean).join(' • ')}
-    </span>
-
-    <h1 class="font-display text-[2rem] font-bold uppercase leading-[0.95] text-[var(--text-primary)] xs:text-4xl sm:text-6xl 2xl:text-7xl">
-      Programação<br />Completa
+    {/* Desktop: título e busca na mesma linha */}
+    <div class="lg:flex lg:items-end lg:justify-between lg:gap-10">
+    <h1 class="shrink-0 font-display text-[2rem] font-bold uppercase leading-[0.95] text-[var(--text-primary)] xs:text-4xl sm:text-5xl 2xl:text-6xl">
+      Programação<br class="sm:hidden" /> Completa
     </h1>
-
-    <p class="mt-6 max-w-xl text-sm text-[var(--text-secondary)] sm:text-base">
-      Explore as palestras e os minicursos da Semana de Tecnologia e monte a sua agenda.
-    </p>
 
     <!-- Barra Unificada de Pesquisa e Filtros -->
     {programacao.length > 0 && (
-    <div class="relative mt-8 flex items-center gap-2 xs:gap-3">
+    <div class="relative mt-5 flex items-center gap-2 xs:gap-3 sm:mt-6 lg:mt-0 lg:w-full lg:max-w-xl">
       <div class="relative min-w-0 flex-1">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -141,6 +134,27 @@ const eventDaysList = programacao
           class="w-full rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] py-2.5 pl-11 pr-4 text-base sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] backdrop-blur-md transition-all focus:border-[var(--border-color)] focus:bg-[var(--card-bg)] focus:outline-none"
         />
       </div>
+
+      {/* Só no celular: alterna a grade entre 2 por linha (padrão) e 1 por linha */}
+      <button
+        type="button"
+        data-grid-toggle
+        aria-pressed="false"
+        aria-label="Ver uma palestra por linha"
+        class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--card-bg)] text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-accent sm:hidden"
+      >
+        {/* Ícone mostra o modo para o qual o botão vai trocar */}
+        <svg data-grid-icon="1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-4 w-4" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+          <rect x="4" y="13" width="16" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+        </svg>
+        <svg data-grid-icon="2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="hidden h-4 w-4" aria-hidden="true">
+          <rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+          <rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+          <rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+          <rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+        </svg>
+      </button>
 
       <div class="relative">
         <button
@@ -266,9 +280,10 @@ const eventDaysList = programacao
       </div>
     </div>
     )}
+    </div>
   </header>
 
-  <main class="mx-auto max-w-6xl px-4 py-14 xs:px-6 2xl:max-w-7xl">
+  <main data-grid="2" class="prog-main mx-auto max-w-6xl px-4 pb-14 pt-7 xs:px-6 sm:pt-9 2xl:max-w-7xl">
     {programacao.length === 0 && (
       <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg)] px-6 py-12 text-center">
         <p class="text-base font-medium text-[var(--text-primary)]">A programação ainda não foi divulgada. Volte em breve!</p>
@@ -283,13 +298,14 @@ const eventDaysList = programacao
       programacao.map((day) => {
         const cleanDayId = day.dayId.toLowerCase().trim();
         return (
-          <section class="mb-16 day-section" data-section-day={cleanDayId}>
-            <h2 class="mb-8 flex items-center gap-4 font-display text-lg font-bold uppercase tracking-wide text-[var(--text-primary)] xs:text-xl sm:gap-6 sm:text-2xl">
+          <section class="mb-12 day-section sm:mb-16" data-section-day={cleanDayId}>
+            <h2 class="mb-4 flex items-center gap-4 font-display text-base font-bold uppercase tracking-wide text-[var(--text-primary)] xs:text-lg sm:mb-6 sm:gap-6 sm:text-2xl">
               <span class="min-w-0 sm:shrink-0">{day.dayLabel}</span>
               <span class="h-px min-w-8 flex-1 bg-[var(--border-color)]" aria-hidden="true"></span>
             </h2>
 
-            <div class="cards-grid grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 2xl:gap-6 short:grid-cols-2 sm:short:grid-cols-3">
+            {/* Celular: 2 por linha (padrão) ou 1 por linha, pelo botão ao lado de Filtros */}
+            <div class="cards-grid prog-grid grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 2xl:grid-cols-4 2xl:gap-6 short:grid-cols-2 sm:short:grid-cols-3">
               {day.itens.map((item) =>
                 item.tipo === 'palestra' ? (
                   <SessionCard
@@ -314,6 +330,49 @@ const eventDaysList = programacao
 </Layout>
 
 <script>
+  // Grade do celular: 2 por linha (padrão) ou 1 por linha; a escolha fica salva
+  function setupGridToggle() {
+    const main = document.querySelector<HTMLElement>('.prog-main');
+    const btn = document.querySelector<HTMLButtonElement>('[data-grid-toggle]');
+    if (!main || !btn) return;
+    const KEY = 'setec-prog-grid';
+    const apply = (mode: '1' | '2') => {
+      main.dataset.grid = mode;
+      const single = mode === '1';
+      btn.setAttribute('aria-pressed', String(single));
+      btn.setAttribute('aria-label', single ? 'Ver duas palestras por linha' : 'Ver uma palestra por linha');
+      btn.querySelector('[data-grid-icon="1"]')?.classList.toggle('hidden', single);
+      btn.querySelector('[data-grid-icon="2"]')?.classList.toggle('hidden', !single);
+    };
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(KEY);
+    } catch {
+      /* navegação privada */
+    }
+    apply(saved === '1' ? '1' : '2');
+    btn.addEventListener('click', () => {
+      const next = main.dataset.grid === '1' ? '2' : '1';
+      apply(next);
+      try {
+        localStorage.setItem(KEY, next);
+      } catch {
+        /* navegação privada */
+      }
+    });
+  }
+  setupGridToggle();
+
+  // No celular a busca é estreita: o texto de exemplo fica curto para não cortar
+  const searchEl = document.getElementById('search-input') as HTMLInputElement | null;
+  if (searchEl) {
+    const full = searchEl.placeholder;
+    const narrow = matchMedia('(max-width: 639.98px)');
+    const sync = () => (searchEl.placeholder = narrow.matches ? 'Pesquisar...' : full);
+    sync();
+    narrow.addEventListener('change', sync);
+  }
+
   function setupProgramacaoFilters() {
     const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
     const filterBtn = document.getElementById('filter-dropdown-btn');

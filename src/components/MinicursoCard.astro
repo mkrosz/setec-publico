@@ -60,7 +60,7 @@ const statusLabel =
   <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/5" aria-hidden="true"></div>
 
   <!-- Selos no topo: quebram de linha em cards estreitos em vez de se sobrepor -->
-  <div class="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2 xs:inset-x-4 xs:top-4">
+  <div class="card-badges absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2 xs:inset-x-4 xs:top-4">
     <!-- Selo que diferencia o minicurso de uma palestra -->
     <div class="flex min-w-0 flex-col items-start gap-1.5">
       <span data-live-badge hidden class="live-badge">
@@ -73,7 +73,7 @@ const statusLabel =
         </svg>
         Minicurso
       </span>
-      <span class="max-w-full truncate rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white/85 backdrop-blur-sm">
+      <span class="card-cat max-w-full truncate rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white/85 backdrop-blur-sm">
         #{minicurso.category}
       </span>
     </div>
@@ -86,16 +86,16 @@ const statusLabel =
     }
   </div>
 
-  <div class="relative mt-auto flex flex-col gap-3 p-4 xs:p-5">
-    <h3 class="font-display text-base font-semibold leading-snug text-white sm:text-lg">{minicurso.title}</h3>
+  <div class="card-body relative mt-auto flex flex-col gap-3 p-4 xs:p-5">
+    <h3 class="card-title font-display text-base font-semibold leading-snug text-white sm:text-lg">{minicurso.title}</h3>
 
     <div class="flex items-center gap-3">
       {minicurso.speakers.length > 1 && <SpeakerAvatars speakers={minicurso.speakers} />}
       <div class="min-w-0">
-        <p class="line-clamp-2 text-sm font-medium leading-snug text-white/80">
+        <p class="card-name line-clamp-2 text-sm font-medium leading-snug text-white/80">
           {joinNames(minicurso.speakers.map((sp) => sp.name))}
         </p>
-        {minicurso.speakers.length === 1 && <p class="text-xs text-white/50">{minicurso.speakers[0]?.role}</p>}
+        {minicurso.speakers.length === 1 && <p class="card-role text-xs text-white/50">{minicurso.speakers[0]?.role}</p>}
       </div>
     </div>
 

@@ -648,3 +648,50 @@ html.light .social-shader.is-live {
     transition: none;
   }
 }
+
+/* ---------- Programação no celular (src/pages/programacao.astro) ----------
+   Grade de 2 por linha (padrão) com cards mais compactos, ou 1 por linha pelo
+   botão ao lado de Filtros. A partir de sm a grade segue as colunas normais. */
+@media (max-width: 639.98px) {
+  .prog-main[data-grid='1'] .prog-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .prog-main[data-grid='2'] .card-badges {
+    inset-inline: 0.5rem;
+    top: 0.5rem;
+    gap: 0.25rem;
+  }
+  .prog-main[data-grid='2'] .card-badges > * > span,
+  .prog-main[data-grid='2'] .card-badges > span {
+    padding: 0.125rem 0.45rem;
+    font-size: 9.5px;
+  }
+  .prog-main[data-grid='2'] .card-badges svg {
+    width: 0.7rem;
+    height: 0.7rem;
+  }
+  .prog-main[data-grid='2'] .card-body {
+    gap: 0.5rem;
+    padding: 0.7rem;
+  }
+  .prog-main[data-grid='2'] .card-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  .prog-main[data-grid='2'] .card-foot {
+    padding-top: 0.5rem;
+  }
+  .prog-main[data-grid='2'] .card-name {
+    font-size: 0.7rem;
+  }
+  .prog-main[data-grid='2'] .card-role,
+  .prog-main[data-grid='2'] .card-cat,
+  .prog-main[data-grid='2'] .card-arrow {
+    display: none;
+  }
+}
